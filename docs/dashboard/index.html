@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AeroTouch · 空中操作仿真</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=valve360">
-<script defer src="snapshot.js?v=valve360"></script>
-<script defer src="outcomes.js?v=valve360"></script>
-<script defer src="tracking.js?v=valve360"></script>
-<script defer src="replay.js?v=valve360"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=bulbspin2">
+<script defer src="snapshot.js?v=bulbspin2"></script>
+<script defer src="outcomes.js?v=bulbspin2"></script>
+<script defer src="tracking.js?v=bulbspin2"></script>
+<script defer src="replay.js?v=bulbspin2"></script>
+<style>#threadReadout:not([hidden]) + #events{top:86px}</style>
 </head>
 <body>
 <header><div class="top">
@@ -56,7 +57,7 @@
 <select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select>
 <button id="fullscreen" title="切换全屏查看高清回放" aria-label="切换全屏" data-icon="full"></button></div>
 </section>
-<section class="eventbox"><h2><span data-icon="timeline"></span>关键事件</h2><div id="events"></div></section>
+<section class="eventbox"><h2><span data-icon="timeline"></span>关键事件</h2><div id="threadReadout" hidden style="font-variant-numeric:tabular-nums;color:var(--teal);font-size:13px;margin:5px 0;text-align:center"></div><div id="events"></div></section>
 </div>
 <div id="trackBar" hidden>
 <div class="trackControls">
@@ -81,8 +82,12 @@
 <h3>工况与负载</h3>
 <p>E1 无接触，理想轨迹跟踪。E2 无接触，加入滞后、噪声和关节摩擦。E3 仅接触，考虑接触摩擦力，关闭附加滞后、噪声和关节摩擦。E4 同时考虑接触摩擦力、滞后、噪声和关节摩擦。四种工况均无风。</p>
 <p>WBC 的 E2 和 E3 均使用时钟修复版。E2 按任务整定，E3 按任务和负载整定。每组比较 3 套参数，冻结后独立验证 4 次。试次 ID 和原始录像保留采集编号，原 E3 对应现 E2，原 E2 对应现 E3。旧版 W2 的 E0、E1 分别对应现 E2、E4。</p>
-<p>2026 年 12 月 23 日，E2 擦黑板和换灯泡按原种子各复跑 4 次。默认统计复跑，点击“查看同种子首轮”可切回首轮。两轮分别计数，未重复计算。首轮两次中断前均出现跟踪误差放大和关节力矩限幅，随后连续 10 个控制周期求解失败，触发飞控接管。</p>
+<p>E2 擦黑板可对照同种子首轮和复跑。换灯泡默认统计连续旋转试次，可切换到同种子的旧版分段夹持。两版的工具与轨迹不同，每次只统计所选版本。</p>
 <p>负载取自 contact_load_levels.yaml 的启用档位。无工装时不区分负载。E1 使用对应任务的参考轨迹，关闭接触与附加扰动。默认回放按 E4 对应任务的相机和初始工装位置绘制，工装仅供定位，不参与动力学，也不模拟接触动作。右上角可切换到原始无工装视角。WBC 的 E1 与 E3 直接使用 Gazebo 基座位姿，E2 与 E4 使用 PX4 估计的基座位姿。E1 与 E2 均可切换静态参考工位和无工装视角。PX4 保留原生传感器与安全保护。接触工况下，书写与擦黑板共用左下方黑板。上行写 windylab，下行写 2027。书写按 L1 毛笔、L2 画笔、L3 签字笔分档，采用等效弹簧笔尖，参数为仿真设定。</p>
+<h3>WBC 换灯泡 · 连续旋转</h3>
+<p>四种工况统一采用 PX4 时钟修复版。E4 原时钟首轮记录到负角速度时间戳，整组复跑。<a href="../bulb-first-e4.csv">首轮明细</a>及<a href="../bulb-first-e4.mp4">首轮 L1 成功录像</a>另存，未计入当前统计。</p>
+<p>末关节 F 连续旋转，保留速度与力矩保护。旋出、旋入各指令 2.10 圈，含 0.10 圈补偿。灯座有效行程仍为 2 圈、24 mm。四指标称传力矩 0.55 N·m，实际值受压缩量与摩擦限制。负载档位不变。</p>
+<p>E1、E2 只验证轨迹。E3、E4 由灯座记录螺纹进度，须依次断电、旋出并放妥旧灯、取出新灯、旋紧后通电，确认新灯持续点亮。提前通电、掉落或联锁退出均失败。工具转角曲线只显示对准灯座至退离的区间，负值表示旋出。</p>
 <h3>WBC 拧阀门 · 单向一圈</h3>
 <p>E1、E2 执行同一条圆形轨迹，无实体阀门。E3、E4 以受控时段的阀轴累计角为准，须从零位出发、有指爪接触，峰值与 360° 相差小于 0.001 rad（约 0.0573°）。到位后卸力退出，无需反转。交回飞控后的运动不计入判定。</p>
 <p>E1 首轮第 3 次出现角速度时间戳异常，随后触发倾角保护。页面统计使用 PX4 时钟修复版、保持原种子和参数的整组复跑。首轮单独留档。</p>

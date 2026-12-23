@@ -18,7 +18,7 @@
         <pose>0 0 0.117 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.167 0.167 0.014</size>
+            <size>.179 .179 .014</size>
           </box>
         </geometry>
         <surface>
@@ -34,7 +34,7 @@
         <pose>0 0 0.117 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.167 0.167 0.014</size>
+            <size>.179 .179 .014</size>
           </box>
         </geometry>
         <material>
@@ -43,7 +43,7 @@
         </material>
       </visual>
       <collision name="spring0_collision">
-        <pose>0.08 0 0.164 0 0 0</pose>
+        <pose>0.08600000000000001 0.0 0.164 0 0 0</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -59,7 +59,7 @@
         </surface>
       </collision>
       <visual name="spring0">
-        <pose>0.08 0 0.164 0 0 0</pose>
+        <pose>0.08600000000000001 0.0 0.164 0 0 0</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -71,7 +71,7 @@
         </material>
       </visual>
       <collision name="tip0_collision">
-        <pose>0.079 0 0.216 0 0 0</pose>
+        <pose>0.085 0.0 0.216 0 0 0</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -87,7 +87,7 @@
         </surface>
       </collision>
       <visual name="tip0">
-        <pose>0.079 0 0.216 0 0 0</pose>
+        <pose>0.085 0.0 0.216 0 0 0</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -99,7 +99,7 @@
         </material>
       </visual>
       <collision name="spring1_collision">
-        <pose>4.898587197e-18 0.08 0.164 0 0 1.570796327</pose>
+        <pose>5.265981236775e-18 0.08600000000000001 0.164 0 0 1.570796327</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -115,7 +115,7 @@
         </surface>
       </collision>
       <visual name="spring1">
-        <pose>4.898587197e-18 0.08 0.164 0 0 1.570796327</pose>
+        <pose>5.265981236775e-18 0.08600000000000001 0.164 0 0 1.570796327</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -127,7 +127,7 @@
         </material>
       </visual>
       <collision name="tip1_collision">
-        <pose>4.837354857e-18 0.079 0.216 0 0 1.570796327</pose>
+        <pose>5.204748896772152e-18 0.085 0.216 0 0 1.570796327</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -143,7 +143,7 @@
         </surface>
       </collision>
       <visual name="tip1">
-        <pose>4.837354857e-18 0.079 0.216 0 0 1.570796327</pose>
+        <pose>5.204748896772152e-18 0.085 0.216 0 0 1.570796327</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -155,7 +155,7 @@
         </material>
       </visual>
       <collision name="spring2_collision">
-        <pose>-0.08 9.797174393e-18 0.164 0 0 3.141592654</pose>
+        <pose>-0.08600000000000001 1.0531962472475e-17 0.164 0 0 3.141592654</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -171,7 +171,7 @@
         </surface>
       </collision>
       <visual name="spring2">
-        <pose>-0.08 9.797174393e-18 0.164 0 0 3.141592654</pose>
+        <pose>-0.08600000000000001 1.0531962472475e-17 0.164 0 0 3.141592654</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -183,7 +183,7 @@
         </material>
       </visual>
       <collision name="tip2_collision">
-        <pose>-0.079 9.674709713e-18 0.216 0 0 3.141592654</pose>
+        <pose>-0.085 1.0409497792468354e-17 0.216 0 0 3.141592654</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -199,7 +199,7 @@
         </surface>
       </collision>
       <visual name="tip2">
-        <pose>-0.079 9.674709713e-18 0.216 0 0 3.141592654</pose>
+        <pose>-0.085 1.0409497792468354e-17 0.216 0 0 3.141592654</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -211,7 +211,7 @@
         </material>
       </visual>
       <collision name="spring3_collision">
-        <pose>-1.469576159e-17 -0.08 0.164 0 0 4.71238898</pose>
+        <pose>-1.579794370925e-17 -0.08600000000000001 0.164 0 0 4.71238898</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -227,7 +227,7 @@
         </surface>
       </collision>
       <visual name="spring3">
-        <pose>-1.469576159e-17 -0.08 0.164 0 0 4.71238898</pose>
+        <pose>-1.579794370925e-17 -0.08600000000000001 0.164 0 0 4.71238898</pose>
         <geometry>
           <box>
             <size>0.009 0.015 0.09</size>
@@ -239,7 +239,7 @@
         </material>
       </visual>
       <collision name="tip3_collision">
-        <pose>-1.451206457e-17 -0.079 0.216 0 0 4.71238898</pose>
+        <pose>-1.5614246689240506e-17 -0.085 0.216 0 0 4.71238898</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>
@@ -255,7 +255,7 @@
         </surface>
       </collision>
       <visual name="tip3">
-        <pose>-1.451206457e-17 -0.079 0.216 0 0 4.71238898</pose>
+        <pose>-1.5614246689240506e-17 -0.085 0.216 0 0 4.71238898</pose>
         <geometry>
           <sphere>
             <radius>0.008</radius>

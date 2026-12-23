@@ -63,7 +63,7 @@ const trialOrder=(a,b)=>(db.order[a.id]??a.seed)-(db.order[b.id]??b.seed)
 const trialLabel=(r,i)=>[r.id,'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.seed]
 const group=r=>r.source==='fh'?r.policy:r.source
 // The eight repeats use the original seeds. Count one round at a time.
-const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound?(db.priorByRepeat.get(r.id)||r):r)
+const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound&&r.task===state.task?(db.priorByRepeat.get(r.id)||r):r)
 const toolMode=()=>state.paper==='wbc'
 const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
@@ -168,6 +168,15 @@ function renderOutcome(trial){
   note.hidden=false
  }
  const extra=trialNotes[trial.id]||{}
+ if(trial.bulbSpin){
+  const turns=n=>n==null?'未开始':n.toFixed(3)+' 圈'
+  const w=trial.wrist,l=trial.lamp
+  line('末关节 F','旋出段 '+turns(w.out_turns)+'，旋入段 '+turns(w.in_turns)+'。'+(l?'':'无接触，仅验证轨迹。'))
+  if(l){
+   line('灯座实测','旧灯最多旋出 '+turns(l.removed)+'，新灯最多旋入 '+turns(l.installed)+'。结束时新灯'+(l.lit_end?'已点亮。':'未点亮。'))
+   line('传力矩峰值','旧灯 '+l.old_peak.toFixed(4)+' N·m，新灯 '+l.white_peak.toFixed(4)+' N·m。')
+  }
+ }
  if(trial.valveTarget===360){
   const text=noContact(trial.env)?'无接触，按单圈轨迹是否走完判定。静态工装仅供定位。':
    '峰值 '+trial.peakDeg.toFixed(3)+'°，受控结束时 '+trial.endDeg.toFixed(3)+'°。目标为单向 360°，无需回零。'
@@ -176,7 +185,7 @@ function renderOutcome(trial){
  if(!trial.complete)line('任务备注',extra.reason||trial.interruption||'未通过任务验收，记录未说明具体原因。')
  if(!trial.accurate){
   const [mm,deg]=trial.stats.map(a=>a[2])
-  const over=mm>10&&deg>5?'位置和姿态均超限':mm>10?'位置超限':deg>5?'姿态超限':'覆盖不足'
+  const over=trial.blocked?'联锁退出':mm>10&&deg>5?'位置和姿态均超限':mm>10?'位置超限':deg>5?'姿态超限':'覆盖不足'
   let text='位置峰值 '+fmt(mm)+' mm（限值 10 mm），姿态峰值 '+fmt(deg)+'°（限值 5°）。'
   if(extra.coverage!=null)text+='全程有效覆盖率 '+extra.coverage.toFixed(2)+'%，要求至少 99.9%。'
   if(extra.incomplete)text+='跟踪数据覆盖检查未通过。'
@@ -209,7 +218,9 @@ function navigate(changes={},push=true){
  history[push?'pushState':'replaceState'](null,'',prefix+url)
  document.title=tasks[task]+' · '+(paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
  $('title').textContent=task==='write'&&paper==='wbc'?'书写 windylab / 2027':tasks[task]
+ if(task==='bulb'&&toolMode())$('title').textContent=run?.bulbSpin?'换灯泡 · 连续旋转':'换灯泡 · 历史分段旋转'
  if(task==='valve')$('title').textContent=toolMode()?'拧阀门 · 0° → 360°':'拧阀门 · 历史往返任务'
+ $('threadReadout').hidden=true
  $('progress').hidden=!toolMode()
  renderProgress()
  for(const b of $('tasks').children)b.setAttribute('aria-pressed',b.dataset.task===task)
@@ -232,6 +243,7 @@ function navigate(changes={},push=true){
  $('cameraLabel').textContent=noContact(env)?'末端近景':'工位近景'
  $('scene').hidden=!run?.station
  $('scene').value=run?.station?'station':'free'
+ if(run?.bulbSpin)$('provenance').textContent='原始记录  '+run.id+' · '+env+' · 末关节连续旋转 · 每程指令 2.10 圈'+(run.lamp?' · 标称传力矩 0.55 N·m':' · 无接触轨迹')
  if(run?.valveTarget===360){
   $('provenance').textContent='原始记录  '+run.id+'   ·   '+env+' '+envs[env]+(noContact(env)?' · 无接触轨迹':' · Gazebo 阀轴实测')
  }
@@ -253,9 +265,9 @@ function navigate(changes={},push=true){
  openVideo(gen).catch(e=>{if(gen===generation)$('loading').textContent=e.message})
 }
 function restore(){
- const q=new URLSearchParams(location.hash.slice(1)||location.search||'trial=w2v2-e2-val-bulb-E2-L1-s974388-smooth-clock1')
+ const q=new URLSearchParams(location.hash.slice(1)||location.search||'trial=w2v2-e2-spin2-val-bulb-E2-L1-s974388-smooth-clock1')
  const trialId=q.get('trial')||''
- const r=db.runs.find(r=>r.id===trialId)||db.runs.find(r=>r.valveTarget===360&&(r.env==='E1'?r.id.replace(/-clock1$/,''):r.id).replace('-v360b-val-valve-','-val-valve-')===trialId)||db.priorById.get(q.get('trial'))
+ const r=db.runs.find(r=>r.id===trialId)||db.runs.find(r=>r.bulbSpin&&r.replaces===trialId)||db.runs.find(r=>r.valveTarget===360&&(r.env==='E1'?r.id.replace(/-clock1$/,''):r.id).replace('-v360b-val-valve-','-val-valve-')===trialId)||db.priorById.get(q.get('trial'))
  const paper=r?(r.source==='fh'?'flyinghand':'wbc'):['flyinghand'].includes(q.get('paper'))?q.get('paper'):q.get('view')==='flyinghand'?'flyinghand':'wbc'
  const list=versions[paper]||versions.wbc
  const version=r?group(r):Object.hasOwn(list,q.get('version'))?q.get('version'):(paper==='wbc'?'new':'fixed')
@@ -267,6 +279,18 @@ function renderProgress(){
  const p=$('progress')
  const wasOpen=p.querySelector('details')?.open
  p.textContent=db.live.message
+ if(run?.bulbSpin){
+  const group=rows().filter(r=>r.bulbSpin)
+  const contact=group.filter(r=>r.lamp),free=group.filter(r=>!r.lamp)
+  const passed=list=>list.filter(r=>r.complete).length+'/'+list.length
+  p.textContent='无接触轨迹完成 '+passed(free)+'　接触换灯成功 '+passed(contact)+'　精度达标 '+group.filter(r=>r.accurate).length+'/'+group.length
+  const link=document.createElement('a')
+  link.href='../bulb-spin.csv'
+  link.download='AeroTouch-bulb-spin.csv'
+  link.textContent='下载逐次明细 CSV'
+  link.style.color='var(--teal)'
+  p.append('　',link)
+ }
  if(run?.valveTarget===360){
   const group=rows().filter(r=>r.valveTarget===360)
   const count=key=>group.filter(r=>r[key]).length
@@ -279,6 +303,17 @@ function renderProgress(){
   link.style.color='var(--teal)'
   p.append('　',link)
  }
+ if(run?.bulbSpin&&run.env==='E4'){
+  const note=document.createElement('div')
+  note.className='mapping'
+  note.textContent='E4 复跑中，11 次在旋出前中断，L3 第 4 次在新灯入座后松夹。'
+  const link=document.createElement('a')
+  link.href='../bulb-first-e4.mp4'
+  link.textContent='原时钟首轮 L1 成功录像（不计入复跑）'
+  link.style.color='var(--teal)'
+  note.append('　',link)
+  p.append(note)
+ }
  if(!toolMode())return
  const mapping=document.createElement('div')
  mapping.className='mapping'
@@ -288,8 +323,8 @@ function renderProgress(){
  if(pair){
   const line=document.createElement('div')
   line.className='mapping'
-  line.textContent='E2 擦黑板、换灯泡均按'+(state.firstRound?'首轮':'复跑')+'计数，沿用相同参数和种子。　'
-  const switchRun=button(line,state.firstRound?'查看同种子复跑':'查看同种子首轮',()=>navigate({trial:pair.id}))
+  line.textContent=state.task==='bulb'?(state.firstRound?'正在查看旧版分段夹持。　':'可对照同种子的旧版。夹具和运动轨迹均有调整。　'):'E2 擦黑板按'+(state.firstRound?'首轮':'复跑')+'计数，沿用相同参数和种子。　'
+  const switchRun=button(line,state.task==='bulb'?(state.firstRound?'查看连续旋转':'查看旧版分段'):state.firstRound?'查看同种子复跑':'查看同种子首轮',()=>navigate({trial:pair.id}))
   switchRun.id='pairedRun'
   p.append(line)
  }
@@ -417,6 +452,11 @@ function update(t){
  elapsed=Math.max(0,Math.min(run.end,t))
  $('now').textContent=time(elapsed);$('clock').value=elapsed
  $('clock').style.setProperty('--pct',elapsed/run.end*100+'%')
+ if(series?.bulbTurns){
+  const [,out,into]=nearest(series.bulbTurns,elapsed)
+  $('threadReadout').hidden=false
+  $('threadReadout').textContent='旋出 '+out.toFixed(3)+' 圈　旋入 '+into.toFixed(3)+' 圈'
+ }
  const point=series&&nearest(series.pose,elapsed)
  for(const c of charts){
   if(c.paint){c.paint(elapsed,point);continue}

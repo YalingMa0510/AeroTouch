@@ -172,10 +172,10 @@ struct Workshop: public System, public ISystemConfigure, public ISystemPreUpdate
             }
             const V local=hand.Rot().Inverse()*r;
             l.limit=fingers.capacity(local.X(),local.Y(),local.Z());
-            const double trial=.16*wrap(h+l.offset-a);
+            const double trial=1.2*wrap(h+l.offset-a);
             const double axial=std::clamp(trial,-l.limit,l.limit);
             // A slipping contact cannot wind up an unbounded torsion spring.
-            if(trial!=axial)l.offset=wrap(a-h+axial/.16);
+            if(trial!=axial)l.offset=wrap(a-h+axial/1.2);
             moment.X()=axial;
             if(wrist){
                 auto wp=worldPose(wrist,e).Pos();

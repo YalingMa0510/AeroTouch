@@ -144,10 +144,11 @@ const Tracking=(()=>{
    ['axialForce','任务力　F'+tag,'N',2],['axialTorque','任务力矩　τ'+tag,'N·m',3]
   ]
   // The valve's joint angle is independent of the TCP orientation.
+  if(data.bulbRoll)defs[2]=['bulbRoll','工具绕轴转角','圈',3]
   if(data.valveAngle)defs[2]=['valveAngle','阀门转角','°',2]
   defs.forEach(([id,title,unit,digits],i)=>{
    const pose=i<2,norm=pose&&mode==='norm',axis=axes[i],compare=mode==='compare'||(!pose&&mode==='norm')
-   const signals=id==='valveAngle'?data.valveAngle:data.wrench?.[id]
+   const signals=id==='bulbRoll'?data.bulbRoll:id==='valveAngle'?data.valveAngle:data.wrench?.[id]
    const card=document.createElement('section')
    card.className='chart tracking';card.id=id
    plot.append(card)

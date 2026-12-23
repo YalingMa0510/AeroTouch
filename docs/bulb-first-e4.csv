@@ -1,0 +1,13 @@
+﻿工况,负载,种子,原时钟首轮任务成功,日志出现负角速度时间戳,飞行判定,控制器保护记录,工装事件记录_含保护后,首轮试次ID,首轮成功录像
+E4,L1,860593,是,否,OK,,"OFF, GRIP_OLD, OUT, OLD_CLEAR, PARK, PICK, CLEAR, ENTRY, SEATED, ON",w2v2-fresh-board-spin2-val-bulb-E1-L1-s860593-g210,https://yalingma0510.github.io/AeroTouch/bulb-first-e4.mp4
+E4,L2,872545,否,否,CRASH,倾角 25.05°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,"OFF, GRIP_OLD, OUT, OLD_CLEAR, PARK, PICK, CLEAR, ENTRY, DISENGAGE, EARLY_POWER, ON",w2v2-fresh-board-spin2-val-bulb-E1-L2-s872545-g311,
+E4,L3,858778,否,是,CRASH,倾角 25.11°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 4 拍（上限 WBC_ATT_DEMOTE_N 100）,"OFF, GRIP_OLD, DISENGAGE",w2v2-fresh-board-spin2-val-bulb-E1-L3-s858778-g212,
+E4,L1,868050,否,是,CRASH,连续失败 10 拍（上限 10），本发累计 14 拍（上限 0）,"OFF, GRIP_OLD, DISENGAGE",w2v2-fresh-board-spin2-val-bulb-E1-L1-s868050-g210,
+E4,L2,860660,否,否,CRASH,连续失败 10 拍（上限 10），本发累计 11 拍（上限 0）,"OFF, GRIP_OLD, OUT, OLD_CLEAR, PARK",w2v2-fresh-board-spin2-val-bulb-E1-L2-s860660-g311,
+E4,L3,861305,否,否,CRASH,倾角 25.26°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,,w2v2-fresh-board-spin2-val-bulb-E1-L3-s861305-g212,
+E4,L1,859239,否,是,CRASH,连续失败 10 拍（上限 10），本发累计 10 拍（上限 0）,,w2v2-fresh-board-spin2-val-bulb-E1-L1-s859239-g210,
+E4,L2,875252,否,否,CRASH,倾角 25.72°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,,w2v2-fresh-board-spin2-val-bulb-E1-L2-s875252-g311,
+E4,L3,876112,否,否,CRASH,倾角 25.04°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,,w2v2-fresh-board-spin2-val-bulb-E1-L3-s876112-g212,
+E4,L1,854757,否,是,CRASH,倾角 25.17°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,,w2v2-fresh-board-spin2-val-bulb-E1-L1-s854757-g210,
+E4,L2,856679,否,否,CRASH,倾角 25.02°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,OFF,w2v2-fresh-board-spin2-val-bulb-E1-L2-s856679-g311,
+E4,L3,850138,否,否,CRASH,倾角 25.01°（上限 WBC_ATT_TILT_HB 25.00°），连续降级 0 拍（上限 WBC_ATT_DEMOTE_N 100）,,w2v2-fresh-board-spin2-val-bulb-E1-L3-s850138-g212,
