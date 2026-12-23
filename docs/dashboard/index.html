@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AeroTouch · 空中操作仿真</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=hd1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=sidebar1">
 <script defer src="snapshot.js"></script>
 <script defer src="tracking.js"></script>
-<script defer src="replay.js?v=hd1"></script>
+<script defer src="replay.js?v=sidebar1"></script>
 </head>
 <body>
 <header><div class="top">
@@ -21,6 +21,18 @@
 <section class="matrixbox"><h2><button aria-expanded="false" id="showMatrix"><span data-icon="grid"></span>仿真结果矩阵</button></h2><div id="matrix"></div>
 <div class="key"><i></i>任务成功次数 / 总次数</div>
 <p>点击格子查看回放。— 表示暂无数据或不适用。</p>
+<div class="matrixGuide">
+  <h3>工况说明</h3>
+  <dl>
+    <dt>E1</dt><dd>理想轨迹跟踪，无接触</dd>
+    <dt>E2</dt><dd>仅接触，无额外扰动</dd>
+    <dt>E3</dt><dd>无接触，加入摩擦、滞后与噪声</dd>
+    <dt>E4</dt><dd>有接触，加入摩擦、滞后与噪声</dd>
+  </dl>
+  <h3 id="loadHeading"></h3>
+  <p id="loadMetric"></p>
+  <dl id="loadLevels" aria-labelledby="loadHeading"></dl>
+</div>
 </section>
 </aside>
 <main>

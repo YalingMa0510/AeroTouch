@@ -65,17 +65,48 @@ const toolMode=()=>state.paper==='wbc'
 const free=e=>e==='E1'||e==='E3'||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
 const levels=e=>free(e)?['free']:Object.keys(db.levels)
+const loadMetrics={
+ write:'笔具与笔尖标称力',wipe:'板面法向力',insert:'单侧径向间隙',
+ valve:'启动 / 运行阻力矩',bulb:'启动 / 运行阻力矩'
+}
+function loadValue(l){
+ const spec=db.levels[l][state.task]
+ switch(state.task){
+  case 'write':return spec.nominal_force_N+' N'
+  case 'wipe':return spec.normal_force_N+' N'
+  case 'insert':return spec.radial_clearance_mm+' mm'
+  case 'valve':return spec.breakaway_torque_Nm+' / '+spec.coulomb_torque_Nm+' N·m'
+  case 'bulb':return spec.breakaway_torque_Nm+' / '+spec.running_torque_Nm+' N·m'
+ }
+}
 function loadLabel(l){
  if(l==='free')return '无负载'
  if(state.task==='write')return levelName(l)
- const spec=db.levels[l][state.task]
- const note={insert:'间隙 '+spec.radial_clearance_mm+' mm',wipe:spec.normal_force_N+' N',valve:spec.breakaway_torque_Nm+' / '+spec.coulomb_torque_Nm+' N·m',bulb:spec.breakaway_torque_Nm+' / '+spec.running_torque_Nm+' N·m'}
- return l+' '+db.levels[l].label+' · '+note[state.task]
+ return levelName(l)+' · '+(state.task==='insert'?'间隙 ':'')+loadValue(l)
+}
+function renderLoadGuide(){
+ const {task,env,level}=state
+ const list=$('loadLevels')
+ $('loadHeading').textContent='负载分档 · '+tasks[task]
+ list.replaceChildren()
+ if(task==='write'&&!toolMode()){
+  $('loadMetric').textContent='Flying Hand 书写未配置分档负载。'
+  return
+ }
+ $('loadMetric').textContent=loadMetrics[task]+'（仅 E2、E4）'
+ for(const l of Object.keys(db.levels)){
+  const code=document.createElement('dt'),value=document.createElement('dd')
+  code.textContent=levelName(l)
+  value.textContent=loadValue(l)
+  if(!free(env)&&l===level)code.setAttribute('aria-current','true')
+  list.append(code,value)
+ }
 }
 function button(parent,text,fn){
  const b=document.createElement('button');b.innerHTML=text;b.onclick=fn;parent.append(b);return b
 }
 function renderMatrix(){
+ renderLoadGuide()
  const {task,env,level}=state,all=rows()
  const m=$('matrix')
  m.innerHTML='<span class="corner">工况</span>'+Object.values(tasks).map(name=>'<span class="taskLabel">'+name+'</span>').join('')
