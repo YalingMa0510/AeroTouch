@@ -19,7 +19,9 @@ const icons={
 const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 const tasks={write:'书写',wipe:'擦黑板',insert:'插装',valve:'拧阀门',bulb:'换灯泡'}
-const envs={E1:'理想轨迹跟踪',E2:'仅接触',E3:'摩擦、滞后与噪声',E4:'接触 + 摩擦、滞后与噪声'}
+const envs={E1:'无接触，理想轨迹跟踪',E2:'无接触，加入滞后、噪声、关节摩擦',E3:'仅接触（考虑接触摩擦力），无附加滞后、噪声和关节摩擦',E4:'接触（含接触摩擦力），加入滞后、噪声、关节摩擦'}
+const envShort={E1:envs.E1,E2:'无接触 · 有扰动',E3:'仅接触 · 含接触摩擦',E4:'接触 · 有扰动'}
+const noContact=e=>e==='E1'||e==='E2'
 const versions={wbc:{new:'本轮 · W2 重新整定'},flyinghand:{fixed:'固定参数 · 独立测试',adaptive:'分场景参数 · 独立测试'}}
 const labels={start_motion:'开始运动',position_10mm:'位置首次超差',orientation_5deg:'姿态首次超差',operation:'操作',contact:'接触',entry:'入孔',collision:'碰撞',protection:'保护触发',truncated:'中断',rotor_clipping:'旋翼限幅',actuator_saturation:'执行器饱和',motor_clipping:'电机限幅',joint_speed:'关节超速',solver_error:'求解失败',invalid_control_tick:'控制无效',invalid_state:'状态无效',interface_speed:'接口超速',disabled:'停用'}
 const state={paper:'wbc',task:'insert',env:'E4',level:'L1',version:null}
@@ -62,7 +64,7 @@ const trialLabel=(r,i)=>[r.id,'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.s
 const group=r=>r.source==='fh'?r.policy:r.source
 const rows=()=>db.runs.filter(r=>group(r)===state.version)
 const toolMode=()=>state.paper==='wbc'
-const free=e=>e==='E1'||e==='E3'||(state.task==='write'&&!toolMode())
+const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
 const levels=e=>free(e)?['free']:Object.keys(db.levels)
 const loadMetrics={
@@ -93,7 +95,7 @@ function renderLoadGuide(){
   $('loadMetric').textContent='Flying Hand 书写未配置分档负载。'
   return
  }
- $('loadMetric').textContent=loadMetrics[task]+'（仅 E2、E4）'
+ $('loadMetric').textContent=loadMetrics[task]+'（仅 E3、E4）'
  for(const l of Object.keys(db.levels)){
   const code=document.createElement('dt'),value=document.createElement('dd')
   code.textContent=levelName(l)
@@ -111,7 +113,7 @@ function renderMatrix(){
  const m=$('matrix')
  m.innerHTML='<span class="corner">工况</span>'+Object.values(tasks).map(name=>'<span class="taskLabel">'+name+'</span>').join('')
  for(const [e,desc] of Object.entries(envs)){
-  const loads=(e==='E1'||e==='E3')?['free']:Object.keys(db.levels)
+  const loads=noContact(e)?['free']:Object.keys(db.levels)
   for(const l of loads){
    const key=l==='free'?e:e+'-'+l
    const row=document.createElement('div')
@@ -169,7 +171,8 @@ function navigate(changes={},push=true){
  for(const b of $('tasks').children)b.setAttribute('aria-pressed',b.dataset.task===task)
  renderMatrix()
  options($('version'),Object.entries(versions[paper]),version)
- options($('env'),Object.entries(envs).map(([e,name])=>[e,e+'  '+name]),env)
+ options($('env'),Object.entries(envShort).map(([e,name])=>[e,e+'  '+name]),env)
+ $('env').title=env+' '+envs[env]
  const choices=levels(env).map(l=>[l,loadLabel(l)])
  options($('level'),choices,level)
  $('level').title=task==='write'&&level!=='free'?db.levels[level].write.tool+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m':task==='insert'&&!free(env)?'销径 '+db.levels[level].insert.peg_diameter_mm+' mm，孔径 '+db.levels[level].insert.hole_diameter_mm+' mm':(!free(env)&&['valve','bulb'].includes(task)?'启动力矩 / 运行阻力矩':'')
@@ -178,21 +181,22 @@ function navigate(changes={},push=true){
  $('status').textContent=run?.complete?'任务完成':run?.finished?'任务未完成':'试次中断'
  $('status').className=run?.complete?'ok':''
  $('provenance').textContent=run?'原始记录  '+run.id+'   ·   旧 '+run.original+'  →  '+env+'   ·   Gazebo 连杆与工装回放':''
- if(run?.e2)$('provenance').textContent='原始记录  '+run.id+'   ·   E2 仅接触 · 无风 · 时钟修复版   ·   Gazebo 连杆与工装回放'
- if(run?.e3)$('provenance').textContent='原始记录  '+run.id+'   ·   E3 自由空间 · 摩擦、滞后与噪声 · 时钟修复版   ·   Gazebo 连杆回放'
- if(run?.ideal)$('provenance').textContent='原始记录  '+run.id+'   ·   E1 自由空间   ·   Gazebo 连杆回放'
+ if(run&&(run.e2||run.e3||run.ideal)){
+  const source=run.original===env?'':'原 '+run.original+' → '
+  $('provenance').textContent='原始记录  '+run.id+'   ·   '+source+env+' '+envs[env]+(run.ideal?'':' · 时钟修复版')+(noContact(env)?' · Gazebo 连杆回放':' · Gazebo 连杆与工装回放')
+ }
  $('cameraLabel').hidden=!!run?.station
- $('cameraLabel').textContent=(run?.ideal||run?.e3)?'末端近景':'工位近景'
+ $('cameraLabel').textContent=noContact(env)?'末端近景':'工位近景'
  $('scene').hidden=!run?.station
  $('scene').value=run?.station?'station':'free'
  if(run?.station)$('provenance').textContent+='　·　工位近景采用 E4 的静态工装，仅供定位'
  if(task==='write'&&toolMode()&&level!=='free')$('provenance').textContent+=(run?'　·　':'')+levelName(level)+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m · 接触半径 '+db.levels[level].write.tip_radius_mm+' mm · 仿真设定'
- if(paper==='wbc'&&run&&!run.ideal&&!run.e3&&['wipe','bulb'].includes(task))$('provenance').textContent+='　·　'+(task==='wipe'?'左下黑板 · windylab / 2027':'左上灯座')
+ if(paper==='wbc'&&run&&!noContact(env)&&['wipe','bulb'].includes(task))$('provenance').textContent+='　·　'+(task==='wipe'?'左下黑板 · windylab / 2027':'左上灯座')
  renderTable()
  $('empty').classList.toggle('preview',task==='write'&&paper==='wbc'&&!run)
  if(!run||run.noVideo){
   $('empty').hidden=false;$('active').hidden=true
-  if(task==='write'&&paper==='wbc'&&!run){boardPreview();if(toolMode()&&['E2','E4'].includes(env)&&level!=='free')$('empty').querySelector('p').textContent=levelName(level)+' · 目标轨迹预览 · 等待正式验证';return}
+  if(task==='write'&&paper==='wbc'&&!run){boardPreview();if(toolMode()&&!noContact(env)&&level!=='free')$('empty').querySelector('p').textContent=levelName(level)+' · 目标轨迹预览 · 等待正式验证';return}
   $('empty').innerHTML=icon('movie')+'<h2>'+(task==='write'?'WindyLab 书写待采集':run?.noVideo?'试次未进入任务阶段':version==='new'&&['E2','E3','E4'].includes(env)?'等待正式验证':'该组合暂无仿真记录')+'</h2><p>'+env+' · '+envs[env]+'　/　'+loadLabel(level)+'</p>'
   return
  }
@@ -209,7 +213,7 @@ function restore(){
  const list=versions[paper]||versions.wbc
  const version=r?group(r):Object.hasOwn(list,q.get('version'))?q.get('version'):(paper==='wbc'?'new':'fixed')
  const task=r?.task||(Object.hasOwn(tasks,q.get('task'))?q.get('task'):'insert')
- const env=r?.env||(q.get('env')==='E0'?'E3':q.has('paper')&&Object.hasOwn(envs,q.get('env'))?q.get('env'):'E4')
+ const env=r?.env||(q.get('env')==='E0'?'E2':Object.hasOwn(envs,q.get('env'))?q.get('env'):'E4')
  navigate({paper,version,task,env,level:r?.level||q.get('level')||'L1',trial:r?.id},false)
 }
 function renderProgress(){
@@ -219,12 +223,12 @@ function renderProgress(){
  if(!toolMode())return
  const mapping=document.createElement('div')
  mapping.className='mapping'
- mapping.textContent='E1 和 E3 无接触，工装仅作静态参考。E2 和 E4 启用接触工装。E3 和 E4 加入摩擦、滞后与噪声。四种工况均无风。旧 W2 接触 E1 归入 E4。'
+ mapping.textContent='E1、E2 无接触，工装仅作静态参考。E3、E4 考虑接触摩擦力。仅 E2、E4 加入滞后、噪声和关节摩擦。四种工况均无风。'
  p.append(mapping)
  const details=document.createElement('details')
  details.open=!!wasOpen
  details.innerHTML='<summary>各任务验证计数</summary><div class="scroll"><table><thead><tr><th>任务</th><th>工况</th><th>负载</th><th>已验证</th><th>任务成功</th><th>精度达标</th></tr></thead><tbody></tbody></table></div>'
- for(const e of ['E1','E2','E3','E4'])for(const k of Object.keys(tasks))for(const l of (['E1','E3'].includes(e)?['free']:Object.keys(db.levels))){
+ for(const e of ['E1','E2','E3','E4'])for(const k of Object.keys(tasks))for(const l of (noContact(e)?['free']:Object.keys(db.levels))){
   const list=rows().filter(r=>r.task===k&&r.level===l&&r.env===e)
   const row=details.querySelector('tbody').insertRow()
   button(row.insertCell(),tasks[k],()=>navigate({task:k,level:l,env:e}))
@@ -267,7 +271,7 @@ function renderTable(){
   if(!individual&&opened===key)for(const r of list)add([r],e,l,true)
  }
  for(const e of Object.keys(envs))for(const l of levels(e))add(data.filter(r=>r.env===e&&r.level===l),e,l)
- $('note').textContent=toolMode()&&['E1','E3'].includes(state.env)?state.env+' 以完整走完轨迹计为成功。全程及操作段覆盖率均 ≥ 99.9%、位置峰值 ≤ 10 mm、姿态峰值 ≤ 5° 计为精度达标。':state.task==='write'&&toolMode()?'书写按笔型分档。任务成功按 19 笔的接触、覆盖、抬笔和偏离情况判定。整定不计入统计。':'按工况和负载分组，成功与达标分别计次。平均值按有效采样点计算。点击试次数查看明细，— 表示暂无数据。'
+ $('note').textContent=toolMode()&&noContact(state.env)?state.env+' 以完整走完轨迹计为成功。全程及操作段覆盖率均 ≥ 99.9%、位置峰值 ≤ 10 mm、姿态峰值 ≤ 5° 计为精度达标。':state.task==='write'&&toolMode()?'书写按笔型分档。任务成功按 19 笔的接触、覆盖、抬笔和偏离情况判定。整定不计入统计。':'按工况和负载分组，成功与达标分别计次。平均值按有效采样点计算。点击试次数查看明细，— 表示暂无数据。'
 }
 function download(){
  const url=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
@@ -430,7 +434,7 @@ async function init(){
   }
   for(const r of [...e2.runs,...e3.runs])db.order[r.id]=r.replicate
   live.runs.push(...ideal.runs,...e2.runs,...e3.runs)
-  live.message=e3.message+'　'+e2.message+'　'+ideal.message+'　E4 '+live.message
+  live.message=ideal.message+'　'+e2.message+'　'+e3.message+'　E4 '+live.message
   if(JSON.stringify(db.live)===JSON.stringify(live))return
   db.live=live;db.runs=db.runs.filter(r=>r.source!=='new').concat(live.runs)
   if(state.version==='new'){
