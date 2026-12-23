@@ -1,0 +1,4 @@
+gazebo/build/
+gazebo/runs/
+__pycache__/
+*.pyc
