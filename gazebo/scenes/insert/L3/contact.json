@@ -1,0 +1,16 @@
+{
+  "task": "insert",
+  "level": "L3",
+  "target": {
+    "peg_diameter_mm": 20.0,
+    "hole_diameter_mm": 26.0,
+    "radial_clearance_mm": 3.0
+  },
+  "model": {
+    "pin_length_mm": 146,
+    "bore_entry_x_m": 2.42,
+    "sleeve_faces": 32,
+    "plugin_sha256": "ea1ddcd73a53d6e1f484aea3c4ef640f8fcd4ae0e2dd107fe8690b8452bc9a87"
+  },
+  "yaml_sha256": "8c0d511000f36ace705de6b1aa5342db019a19d3e6c506c55fa51a01a138b271"
+}

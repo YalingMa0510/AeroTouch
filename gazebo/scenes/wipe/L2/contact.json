@@ -1,0 +1,16 @@
+{
+  "task": "wipe",
+  "level": "L2",
+  "target": {
+    "normal_force_N": 3.0
+  },
+  "model": {
+    "stiffness_N_m": 500.0,
+    "damping_Ns_m": 1.3,
+    "nominal_deflection_mm": 6.0,
+    "spring": "explicit",
+    "pad_plugin_sha256": "ccffd2f98460355846a3c2015f3625d7684341099c9514644175e1617306baa1",
+    "plugin_sha256": "ea1ddcd73a53d6e1f484aea3c4ef640f8fcd4ae0e2dd107fe8690b8452bc9a87"
+  },
+  "yaml_sha256": "8c0d511000f36ace705de6b1aa5342db019a19d3e6c506c55fa51a01a138b271"
+}

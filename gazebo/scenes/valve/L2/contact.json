@@ -1,0 +1,14 @@
+{
+  "task": "valve",
+  "level": "L2",
+  "target": {
+    "breakaway_torque_Nm": 0.3,
+    "coulomb_torque_Nm": 0.15
+  },
+  "model": {
+    "static_stiffness_Nm_rad": 350.0,
+    "static_damping_Nms_rad": 2.4,
+    "plugin_sha256": "ea1ddcd73a53d6e1f484aea3c4ef640f8fcd4ae0e2dd107fe8690b8452bc9a87"
+  },
+  "yaml_sha256": "8c0d511000f36ace705de6b1aa5342db019a19d3e6c506c55fa51a01a138b271"
+}
