@@ -25,17 +25,29 @@ const labels={start_motion:'开始运动',position_10mm:'位置首次超差',ori
 const state={paper:'wbc',task:'insert',env:'E4',level:'L1',version:null}
 let db,run,series,video,generation=0,frame=0,charts=[],events=[],csv=[],opened='',elapsed=0
 const dataURL='../replay/'
+const mediaPath=station=>(station?'station.mp4':'video.mp4')+'?v=hd1'
+// A script wrapper keeps the compressed curves readable from a local file URL.
+async function readSeries(script){
+ if(script.series)return script.series
+ if(!script.packed)throw Error('曲线数据不完整，请刷新页面')
+ if(!window.DecompressionStream)throw Error('请使用新版 Chrome、Edge、Firefox 或 Safari 打开回放')
+ const bytes=Uint8Array.from(atob(script.packed),c=>c.charCodeAt(0))
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+ return new Response(stream).json()
+}
 const get=async url=>{
  if(Object.hasOwn(snapshot,url))return snapshot[url]
  if(!url.startsWith(dataURL)||!url.endsWith('/series.json'))throw Error('缺少数据 '+url)
  return new Promise((resolve,reject)=>{
   const s=document.createElement('script')
-  s.src=url.slice(0,-4)+'js'
-  s.onload=()=>{
-   const data=s.series
+  s.src=url.slice(0,-4)+'js?v=hd1'
+  s.onload=async()=>{
    s.remove()
-   if(data?.pose)resolve(data)
-   else reject(Error('曲线数据损坏，请重新解压完整展示包'))
+   try{
+    const data=await readSeries(s)
+    if(!data?.pose)throw Error('曲线数据损坏，请刷新页面')
+    resolve(data)
+   }catch(error){reject(error)}
   }
   s.onerror=()=>{s.remove();reject(Error('缺少曲线文件，请完整解压展示包'))}
   document.head.append(s)
@@ -359,7 +371,7 @@ async function openVideo(gen){
   v.onloadedmetadata=resolve
   v.onerror=()=>reject(Error('录像无法读取，请完整解压并使用 Chrome 或 Edge 播放'))
  })
- v.src=base+(run.station?'station.mp4':'video.mp4')
+ v.src=base+mediaPath(run.station)
  const [data]=await Promise.all([get(base+'series.json'),meta])
  if(gen!==generation)return
  series=data
@@ -427,7 +439,7 @@ async function init(){
    seek(t)
   }
   v.onerror=()=>{if(v===video)$('loading').textContent='视角载入失败，请重新选择试次'}
-  v.src=dataURL+run.id+'/'+($('scene').value==='station'?'station.mp4':'video.mp4')
+  v.src=dataURL+run.id+'/'+mediaPath($('scene').value==='station')
  }
  $('reset').onclick=()=>seek(0)
  $('speed').onchange=()=>{if(video)video.playbackRate=parseFloat($('speed').value)}

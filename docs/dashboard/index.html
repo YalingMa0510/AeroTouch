@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AeroTouch · 空中操作仿真</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=hd1">
 <script defer src="snapshot.js"></script>
 <script defer src="tracking.js"></script>
-<script defer src="replay.js"></script>
+<script defer src="replay.js?v=hd1"></script>
 </head>
 <body>
 <header><div class="top">
@@ -35,12 +35,12 @@
 <div id="active">
 <div class="replay">
 <section class="player" id="player">
-<div id="movie"><div id="screen"></div><div class="overlay"><span>Gazebo 回放</span><span id="cameraLabel">工位近景</span><select hidden id="scene" aria-label="自由空间回放视角"><option value="station">工位近景 · 静态参考</option><option value="free">末端跟随 · 无工装</option></select></div><div id="loading">正在载入录像…</div></div>
+<div id="movie"><div id="screen"></div><div class="overlay"><span>Gazebo 高清回放</span><span id="cameraLabel">工位近景</span><select hidden id="scene" aria-label="自由空间回放视角"><option value="station">工位近景 · 静态参考</option><option value="free">末端跟随 · 无工装</option></select></div><div id="loading">正在载入录像…</div></div>
 <div class="controls">
 <button id="play" disabled aria-label="播放" data-icon="play"></button><button id="reset" aria-label="回到起点" data-icon="reset"></button>
 <output id="now">00:00.0</output><input type="range" aria-label="仿真时间线" min="0" step="0.001" value="0" id="clock"><output id="end"></output>
 <select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select>
-<button id="fullscreen" aria-label="切换全屏" data-icon="full"></button></div>
+<button id="fullscreen" title="切换全屏查看高清回放" aria-label="切换全屏" data-icon="full"></button></div>
 </section>
 <section class="eventbox"><h2><span data-icon="timeline"></span>关键事件</h2><div id="events"></div></section>
 </div>
