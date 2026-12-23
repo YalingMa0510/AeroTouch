@@ -168,6 +168,11 @@ function renderOutcome(trial){
   note.hidden=false
  }
  const extra=trialNotes[trial.id]||{}
+ if(trial.valveTarget===360){
+  const text=noContact(trial.env)?'无接触，按单圈轨迹是否走完判定。静态工装仅供定位。':
+   '峰值 '+trial.peakDeg.toFixed(3)+'°，受控结束时 '+trial.endDeg.toFixed(3)+'°。目标为单向 360°，无需回零。'
+  line(noContact(trial.env)?'轨迹验证':'阀门实测',text)
+ }
  if(!trial.complete)line('任务备注',extra.reason||trial.interruption||'未通过任务验收，记录未说明具体原因。')
  if(!trial.accurate){
   const [mm,deg]=trial.stats.map(a=>a[2])
@@ -204,6 +209,7 @@ function navigate(changes={},push=true){
  history[push?'pushState':'replaceState'](null,'',prefix+url)
  document.title=tasks[task]+' · '+(paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
  $('title').textContent=task==='write'&&paper==='wbc'?'书写 windylab / 2027':tasks[task]
+ if(task==='valve')$('title').textContent=toolMode()?'拧阀门 · 0° → 360°':'拧阀门 · 历史往返任务'
  $('progress').hidden=!toolMode()
  renderProgress()
  for(const b of $('tasks').children)b.setAttribute('aria-pressed',b.dataset.task===task)
@@ -226,6 +232,9 @@ function navigate(changes={},push=true){
  $('cameraLabel').textContent=noContact(env)?'末端近景':'工位近景'
  $('scene').hidden=!run?.station
  $('scene').value=run?.station?'station':'free'
+ if(run?.valveTarget===360){
+  $('provenance').textContent='原始记录  '+run.id+'   ·   '+env+' '+envs[env]+(noContact(env)?' · 无接触轨迹':' · Gazebo 阀轴实测')
+ }
  if(run?.station)$('provenance').textContent+='　·　工位近景采用 E4 的静态工装，仅供定位'
  if(task==='write'&&toolMode()&&level!=='free')$('provenance').textContent+=(run?'　·　':'')+levelName(level)+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m · 接触半径 '+db.levels[level].write.tip_radius_mm+' mm · 仿真设定'
  if(paper==='wbc'&&run&&!noContact(env)&&['wipe','bulb'].includes(task))$('provenance').textContent+='　·　'+(task==='wipe'?'左下黑板 · windylab / 2027':'左上灯座')
@@ -245,7 +254,8 @@ function navigate(changes={},push=true){
 }
 function restore(){
  const q=new URLSearchParams(location.hash.slice(1)||location.search||'trial=w2v2-e2-val-bulb-E2-L1-s974388-smooth-clock1')
- const r=db.runs.find(r=>r.id===q.get('trial'))||db.priorById.get(q.get('trial'))
+ const trialId=q.get('trial')||''
+ const r=db.runs.find(r=>r.id===trialId)||db.runs.find(r=>r.valveTarget===360&&(r.env==='E1'?r.id.replace(/-clock1$/,''):r.id).replace('-v360b-val-valve-','-val-valve-')===trialId)||db.priorById.get(q.get('trial'))
  const paper=r?(r.source==='fh'?'flyinghand':'wbc'):['flyinghand'].includes(q.get('paper'))?q.get('paper'):q.get('view')==='flyinghand'?'flyinghand':'wbc'
  const list=versions[paper]||versions.wbc
  const version=r?group(r):Object.hasOwn(list,q.get('version'))?q.get('version'):(paper==='wbc'?'new':'fixed')
@@ -257,6 +267,18 @@ function renderProgress(){
  const p=$('progress')
  const wasOpen=p.querySelector('details')?.open
  p.textContent=db.live.message
+ if(run?.valveTarget===360){
+  const group=rows().filter(r=>r.valveTarget===360)
+  const count=key=>group.filter(r=>r[key]).length
+  p.textContent='单圈验证 '+group.length+' 次　任务成功 '+count('complete')+' 次　精度达标 '+count('accurate')+' 次　走完全程 '+count('finished')+' 次'
+  if(run.env==='E1')p.append(' · PX4 时钟修复后整组复跑，首轮另存')
+  const link=document.createElement('a')
+  link.href='../valve360.csv'
+  link.download='AeroTouch-valve360.csv'
+  link.textContent='下载逐次明细 CSV'
+  link.style.color='var(--teal)'
+  p.append('　',link)
+ }
  if(!toolMode())return
  const mapping=document.createElement('div')
  mapping.className='mapping'
@@ -455,6 +477,11 @@ async function openVideo(gen){
  v.src=base+mediaPath(run.station)
  const [data]=await Promise.all([get(base+'series.json'),meta])
  if(gen!==generation)return
+ if(data.valveAngle&&run.angleEvents){
+  const points=new Map(data.valveAngle.map(p=>[p[0],p]))
+  for(const p of run.angleEvents)points.set(p[0],p)
+  data.valveAngle=[...points.values()].sort((a,b)=>a[0]-b[0])
+ }
  series=data
  v.onseeked=()=>{if(gen===generation){$('loading').hidden=true;$('play').disabled=false}}
  v.onended=()=>{if(gen===generation){stop();update(run.end)}}

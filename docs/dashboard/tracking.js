@@ -37,7 +37,8 @@ const Tracking=(()=>{
    min=0
   }
   const span=max-min||Math.max(.01,Math.abs(max)*.04)
-  const lo=refs.length?0:min-span*.08,hi=max+span*.08
+  const fullTurn=compare&&el.closest('#valveAngle')&&min>=-0.01&&max>=359.99&&max<=360.01
+  const lo=fullTurn||refs.length?0:min-span*.08,hi=fullTurn?360:max+span*.08
   const x=t=>left+t/end*(right-left),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top)
   const decimals=Math.max(0,Math.min(7,Math.ceil(-Math.log10(span/4))+1))
   const value=v=>Number(v.toFixed(decimals))
@@ -142,9 +143,11 @@ const Tracking=(()=>{
    ['position','末端位置','mm',2],['attitude','末端姿态','°',5],
    ['axialForce','任务力　F'+tag,'N',2],['axialTorque','任务力矩　τ'+tag,'N·m',3]
   ]
+  // The valve's joint angle is independent of the TCP orientation.
+  if(data.valveAngle)defs[2]=['valveAngle','阀门转角','°',2]
   defs.forEach(([id,title,unit,digits],i)=>{
    const pose=i<2,norm=pose&&mode==='norm',axis=axes[i],compare=mode==='compare'||(!pose&&mode==='norm')
-   const signals=data.wrench?.[id]
+   const signals=id==='valveAngle'?data.valveAngle:data.wrench?.[id]
    const card=document.createElement('section')
    card.className='chart tracking';card.id=id
    plot.append(card)

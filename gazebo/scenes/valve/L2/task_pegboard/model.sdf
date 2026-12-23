@@ -118,7 +118,7 @@
       <child>valve_tool</child>
       <axis>
         <xyz>1 0 0</xyz>
-        <limit><lower>0</lower><upper>1.5707963267948966</upper></limit>
+        <limit><lower>0</lower><upper>6.283185307179586</upper></limit>
         <dynamics><damping>0</damping></dynamics>
       </axis>
     </joint>

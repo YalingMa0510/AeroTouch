@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AeroTouch · 空中操作仿真</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=outcomes1">
-<script defer src="snapshot.js?v=outcomes1"></script>
-<script defer src="outcomes.js?v=outcomes1"></script>
-<script defer src="tracking.js"></script>
-<script defer src="replay.js?v=outcomes1"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=valve360">
+<script defer src="snapshot.js?v=valve360"></script>
+<script defer src="outcomes.js?v=valve360"></script>
+<script defer src="tracking.js?v=valve360"></script>
+<script defer src="replay.js?v=valve360"></script>
 </head>
 <body>
 <header><div class="top">
@@ -82,7 +82,11 @@
 <p>E1 无接触，理想轨迹跟踪。E2 无接触，加入滞后、噪声和关节摩擦。E3 仅接触，考虑接触摩擦力，关闭附加滞后、噪声和关节摩擦。E4 同时考虑接触摩擦力、滞后、噪声和关节摩擦。四种工况均无风。</p>
 <p>WBC 的 E2 和 E3 均使用时钟修复版。E2 按任务整定，E3 按任务和负载整定。每组比较 3 套参数，冻结后独立验证 4 次。试次 ID 和原始录像保留采集编号，原 E3 对应现 E2，原 E2 对应现 E3。旧版 W2 的 E0、E1 分别对应现 E2、E4。</p>
 <p>2026 年 12 月 23 日，E2 擦黑板和换灯泡按原种子各复跑 4 次。默认统计复跑，点击“查看同种子首轮”可切回首轮。两轮分别计数，未重复计算。首轮两次中断前均出现跟踪误差放大和关节力矩限幅，随后连续 10 个控制周期求解失败，触发飞控接管。</p>
-<p>负载取自 contact_load_levels.yaml 的启用档位。无工装时不区分负载。E1 沿用原始任务轨迹，关闭接触与附加扰动。默认回放按 E4 对应任务的相机和初始工装位置绘制，工装仅供定位，不参与动力学，也不模拟接触动作。右上角可切换到原始无工装视角。WBC 的 E1 与 E3 直接使用 Gazebo 基座位姿，E2 与 E4 使用 PX4 估计的基座位姿。E1 与 E2 均可切换静态参考工位和无工装视角。PX4 保留原生传感器与安全保护。接触工况下，书写与擦黑板共用左下方黑板。上行写 windylab，下行写 2027。书写按 L1 毛笔、L2 画笔、L3 签字笔分档，采用等效弹簧笔尖，参数为仿真设定。</p>
+<p>负载取自 contact_load_levels.yaml 的启用档位。无工装时不区分负载。E1 使用对应任务的参考轨迹，关闭接触与附加扰动。默认回放按 E4 对应任务的相机和初始工装位置绘制，工装仅供定位，不参与动力学，也不模拟接触动作。右上角可切换到原始无工装视角。WBC 的 E1 与 E3 直接使用 Gazebo 基座位姿，E2 与 E4 使用 PX4 估计的基座位姿。E1 与 E2 均可切换静态参考工位和无工装视角。PX4 保留原生传感器与安全保护。接触工况下，书写与擦黑板共用左下方黑板。上行写 windylab，下行写 2027。书写按 L1 毛笔、L2 画笔、L3 签字笔分档，采用等效弹簧笔尖，参数为仿真设定。</p>
+<h3>WBC 拧阀门 · 单向一圈</h3>
+<p>E1、E2 执行同一条圆形轨迹，无实体阀门。E3、E4 以受控时段的阀轴累计角为准，须从零位出发、有指爪接触，峰值与 360° 相差小于 0.001 rad（约 0.0573°）。到位后卸力退出，无需反转。交回飞控后的运动不计入判定。</p>
+<p>E1 首轮第 3 次出现角速度时间戳异常，随后触发倾角保护。页面统计使用 PX4 时钟修复版、保持原种子和参数的整组复跑。首轮单独留档。</p>
+<p>角度曲线对比计划转角与 Gazebo 实测转角。曲线按 50 Hz 显示，峰值取工装原始采样。沿用各组冻结参数和种子，每组 4 次。Flying Hand 保留独立的历史往返任务，不能直接比较成功率。</p>
 <h3>坐标系与跟踪曲线</h3>
 <p>位置取 WBC 的 TCP 原点。图示世界系 ΣW 以工位正前方为 +X、左方为 +Y、上方为 +Z，按当前场景与 Gazebo 世界轴对齐。WBC 原始世界系为 NED，图示位置由 (Y, X, −Z) 换算。图示末端系 ΣE 的 (x, y, z) 分别沿 TCP 的 (+Z, +X, +Y)，与 TCP 同原点。任务力和力矩沿工具轴取有符号分量，随末端转动。</p>
 <p>姿态用末端相对世界的单位四元数表示，设定与仿真统一符号。轨迹对比右上角显示三维距离和姿态夹角。切换到“设定 − 仿真”查看当前分量差，四元数分量差无量纲。“综合误差”与下表口径一致。曲线使用同一仿真时钟，缺测处断开。</p>
