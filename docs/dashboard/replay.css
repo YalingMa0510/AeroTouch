@@ -127,3 +127,5 @@ main{padding:22px 30px 30px;min-width:0}.heading,.filters,.tablehead,.controls,.
 #papers .scenes:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:430px){#papers{gap:14px;justify-content:space-between}#papers .scenes{font-size:13px;gap:4px}}
 @media(max-width:355px){#papers{padding:0 8px;gap:6px}#papers .scenes svg{display:none}}
+
+#pairedRun{color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-weight:600}

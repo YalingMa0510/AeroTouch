@@ -62,7 +62,8 @@ const options=(el,items,value)=>{el.replaceChildren(...items.map(([k,v])=>new Op
 const trialOrder=(a,b)=>(db.order[a.id]??a.seed)-(db.order[b.id]??b.seed)
 const trialLabel=(r,i)=>[r.id,'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.seed]
 const group=r=>r.source==='fh'?r.policy:r.source
-const rows=()=>db.runs.filter(r=>group(r)===state.version)
+// The eight repeats use the original seeds. Count one round at a time.
+const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound?(db.priorByRepeat.get(r.id)||r):r)
 const toolMode=()=>state.paper==='wbc'
 const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
@@ -146,6 +147,8 @@ function boardPreview(){
 }
 function navigate(changes={},push=true){
  Object.assign(state,changes)
+ state.firstRound=db.repeatByPrior.has(changes.trial)||
+  (!changes.trial&&state.firstRound&&state.paper==='wbc'&&state.env==='E2'&&['wipe','bulb'].includes(state.task))
  stop()
  const gen=++generation
  if(video){video.removeAttribute('src');video.load()}
@@ -208,7 +211,7 @@ function navigate(changes={},push=true){
 }
 function restore(){
  const q=new URLSearchParams(location.hash.slice(1)||location.search||'trial=w2v2-e2-val-bulb-E2-L1-s974388-smooth-clock1')
- const r=db.runs.find(r=>r.id===q.get('trial'))
+ const r=db.runs.find(r=>r.id===q.get('trial'))||db.priorById.get(q.get('trial'))
  const paper=r?(r.source==='fh'?'flyinghand':'wbc'):['flyinghand'].includes(q.get('paper'))?q.get('paper'):q.get('view')==='flyinghand'?'flyinghand':'wbc'
  const list=versions[paper]||versions.wbc
  const version=r?group(r):Object.hasOwn(list,q.get('version'))?q.get('version'):(paper==='wbc'?'new':'fixed')
@@ -225,6 +228,21 @@ function renderProgress(){
  mapping.className='mapping'
  mapping.textContent='E1、E2 无接触，工装仅作静态参考。E3、E4 考虑接触摩擦力。仅 E2、E4 加入滞后、噪声和关节摩擦。四种工况均无风。'
  p.append(mapping)
+ const pair=state.firstRound?db.repeatByPrior.get(run?.id):db.priorByRepeat.get(run?.id)
+ if(pair){
+  const line=document.createElement('div')
+  line.className='mapping'
+  line.textContent='E2 擦黑板、换灯泡均按'+(state.firstRound?'首轮':'复跑')+'计数，沿用相同参数和种子。　'
+  const switchRun=button(line,state.firstRound?'查看同种子复跑':'查看同种子首轮',()=>navigate({trial:pair.id}))
+  switchRun.id='pairedRun'
+  p.append(line)
+  const detail=document.createElement('div')
+  detail.className='mapping'
+  const result=r=>(r.complete?'完成':'在 '+r.end.toFixed(3)+' s 中断')+'，位置峰值 '+r.stats[0][2].toFixed(2)+' mm，姿态峰值 '+r.stats[1][2].toFixed(2)+'°，'+(r.accurate?'精度达标':'精度未达标')
+  detail.textContent='当前试次'+result(run)+'。'
+  if(run.interruption)detail.textContent+=run.interruption
+  p.append(detail)
+ }
  const details=document.createElement('details')
  details.open=!!wasOpen
  details.innerHTML='<summary>各任务验证计数</summary><div class="scroll"><table><thead><tr><th>任务</th><th>工况</th><th>负载</th><th>已验证</th><th>任务成功</th><th>精度达标</th></tr></thead><tbody></tbody></table></div>'
@@ -267,7 +285,7 @@ function renderTable(){
   for(const v of [...counts,...values])line.insertCell().textContent=v
   line.onclick=event=>{if(!event.target.closest('button'))select()}
   stats.append(line)
-  if(!individual)csv.push([versions[state.paper][state.version],tasks[state.task],e,loadLabel(l),n,...counts,...values,individual?list[0].id:'汇总'])
+  if(!individual)csv.push([e==='E2'&&toolMode()&&['wipe','bulb'].includes(state.task)?(state.firstRound?'W2 首轮':'W2 复跑'):versions[state.paper][state.version],tasks[state.task],e,loadLabel(l),n,...counts,...values,individual?list[0].id:'汇总'])
   if(!individual&&opened===key)for(const r of list)add([r],e,l,true)
  }
  for(const e of Object.keys(envs))for(const l of levels(e))add(data.filter(r=>r.env===e&&r.level===l),e,l)
@@ -431,6 +449,16 @@ async function init(){
   for(const r of ideal.runs){
    db.order[r.id]=r.replicate
    r.station=stations.includes(r.id)
+  }
+  db.priorById=new Map()
+  db.priorByRepeat=new Map()
+  db.repeatByPrior=new Map()
+  for(const prior of e2.previous||[]){
+   const repeat=e2.runs.find(r=>r.task===prior.task&&r.seed===prior.seed&&r.replicate===prior.replicate)
+   db.priorById.set(prior.id,prior)
+   db.priorByRepeat.set(repeat.id,prior)
+   db.repeatByPrior.set(prior.id,repeat)
+   db.order[prior.id]=prior.replicate
   }
   for(const r of [...e2.runs,...e3.runs])db.order[r.id]=r.replicate
   live.runs.push(...ideal.runs,...e2.runs,...e3.runs)
