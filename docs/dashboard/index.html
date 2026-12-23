@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AeroTouch · 空中操作仿真</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=e2repeat1">
-<script defer src="snapshot.js?v=e2repeat1"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=outcomes1">
+<script defer src="snapshot.js?v=outcomes1"></script>
+<script defer src="outcomes.js?v=outcomes1"></script>
 <script defer src="tracking.js"></script>
-<script defer src="replay.js?v=e2repeat1"></script>
+<script defer src="replay.js?v=outcomes1"></script>
 </head>
 <body>
 <header><div class="top">
@@ -36,7 +37,8 @@
 </section>
 </aside>
 <main>
-<div class="heading"><h1 id="title"></h1><span id="status"></span><label class="version"><span data-icon="layers"></span><select id="version" aria-label="整定轮次或策略"></select></label></div>
+<div class="heading"><h1 id="title"></h1><div id="outcomes" aria-live="polite"><span id="status" hidden></span><span id="accuracy" hidden></span></div><label class="version"><span data-icon="layers"></span><select id="version" aria-label="整定轮次或策略"></select></label></div>
+<div id="outcomeNote" role="status" hidden></div>
 <div class="filters">
 <label>工况<select id="env"></select></label>
 <label>负载<select id="level"></select></label>

@@ -145,6 +145,41 @@ function boardPreview(){
  }).join('')
  $('empty').innerHTML='<svg class="chalkboard" viewBox="0 0 760 420" aria-label="两行书写目标" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg><h2>书写目标 · '+lines.join(' / ')+'</h2><p>左下黑板 · 与擦黑板共用板面 · 目标轨迹预览</p>'
 }
+function renderOutcome(trial){
+ const note=$('outcomeNote')
+ note.replaceChildren()
+ note.hidden=true
+ $('outcomes').hidden=!trial
+ for(const [id,passed,yes,no] of [
+  ['status',trial?.complete,'任务成功','任务失败'],
+  ['accuracy',trial?.accurate,'精度达标','精度不达标']
+ ]){
+  const badge=$(id)
+  badge.hidden=!trial
+  badge.textContent=trial?(passed?yes:no):''
+  badge.className=trial?(passed?'ok':'fail'):''
+ }
+ if(!trial)return
+ function line(label,text){
+  const p=document.createElement('p'),b=document.createElement('b')
+  b.textContent=label
+  p.append(b,text)
+  note.append(p)
+  note.hidden=false
+ }
+ const extra=trialNotes[trial.id]||{}
+ if(!trial.complete)line('任务备注',extra.reason||trial.interruption||'未通过任务验收，记录未说明具体原因。')
+ if(!trial.accurate){
+  const [mm,deg]=trial.stats.map(a=>a[2])
+  const over=mm>10&&deg>5?'位置和姿态均超限':mm>10?'位置超限':deg>5?'姿态超限':'覆盖不足'
+  let text='位置峰值 '+fmt(mm)+' mm（限值 10 mm），姿态峰值 '+fmt(deg)+'°（限值 5°）。'
+  if(extra.coverage!=null)text+='全程有效覆盖率 '+extra.coverage.toFixed(2)+'%，要求至少 99.9%。'
+  if(extra.incomplete)text+='跟踪数据覆盖检查未通过。'
+  line(over,text)
+ }else if(trial.complete&&(db.priorByRepeat.has(trial.id)||db.repeatByPrior.has(trial.id))){
+  line('跟踪误差','位置峰值 '+fmt(trial.stats[0][2])+' mm，姿态峰值 '+fmt(trial.stats[1][2])+'°。')
+ }
+}
 function navigate(changes={},push=true){
  Object.assign(state,changes)
  state.firstRound=db.repeatByPrior.has(changes.trial)||
@@ -180,9 +215,8 @@ function navigate(changes={},push=true){
  options($('level'),choices,level)
  $('level').title=task==='write'&&level!=='free'?db.levels[level].write.tool+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m':task==='insert'&&!free(env)?'销径 '+db.levels[level].insert.peg_diameter_mm+' mm，孔径 '+db.levels[level].insert.hole_diameter_mm+' mm':(!free(env)&&['valve','bulb'].includes(task)?'启动力矩 / 运行阻力矩':'')
  options($('trial'),run?matches.map(trialLabel):[['','暂无试次']],run?.id||'')
- $('active').hidden=!run;$('empty').hidden=!!run;$('status').hidden=!run
- $('status').textContent=run?.complete?'任务完成':run?.finished?'任务未完成':'试次中断'
- $('status').className=run?.complete?'ok':''
+ $('active').hidden=!run;$('empty').hidden=!!run
+ renderOutcome(run)
  $('provenance').textContent=run?'原始记录  '+run.id+'   ·   旧 '+run.original+'  →  '+env+'   ·   Gazebo 连杆与工装回放':''
  if(run&&(run.e2||run.e3||run.ideal)){
   const source=run.original===env?'':'原 '+run.original+' → '
@@ -236,12 +270,6 @@ function renderProgress(){
   const switchRun=button(line,state.firstRound?'查看同种子复跑':'查看同种子首轮',()=>navigate({trial:pair.id}))
   switchRun.id='pairedRun'
   p.append(line)
-  const detail=document.createElement('div')
-  detail.className='mapping'
-  const result=r=>(r.complete?'完成':'在 '+r.end.toFixed(3)+' s 中断')+'，位置峰值 '+r.stats[0][2].toFixed(2)+' mm，姿态峰值 '+r.stats[1][2].toFixed(2)+'°，'+(r.accurate?'精度达标':'精度未达标')
-  detail.textContent='当前试次'+result(run)+'。'
-  if(run.interruption)detail.textContent+=run.interruption
-  p.append(detail)
  }
  const details=document.createElement('details')
  details.open=!!wasOpen
