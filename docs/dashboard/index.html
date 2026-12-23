@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroTouch · 空中操作仿真</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css">
+<script defer src="snapshot.js"></script>
+<script defer src="tracking.js"></script>
+<script defer src="replay.js"></script>
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 9l22 22M31 9 9 31"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="9" cy="31" r="6"/><circle cx="31" cy="31" r="6"/><path fill="currentColor" d="m20 13 7 7-7 7-7-7Z"/></svg>AeroTouch</div>
+<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
+<div class="tools"><button id="help"><span data-icon="info"></span>数据说明</button></div>
+</div></header>
+<div id="pending" hidden><span data-icon="book"></span><h2>相关文献待添加</h2><p>添加文献和配套仿真后，可在这里查看各任务的结果矩阵。</p></div>
+<div id="workspace" class="layout" hidden>
+<aside>
+<div class="sidegroup"><h2>操作任务</h2><nav id="tasks" aria-label="操作任务"></nav></div>
+<section class="matrixbox"><h2><button aria-expanded="false" id="showMatrix"><span data-icon="grid"></span>仿真结果矩阵</button></h2><div id="matrix"></div>
+<div class="key"><i></i>任务成功次数 / 总次数</div>
+<p>点击格子查看回放。— 表示暂无数据或不适用。</p>
+</section>
+</aside>
+<main>
+<div class="heading"><h1 id="title"></h1><span id="status"></span><label class="version"><span data-icon="layers"></span><select id="version" aria-label="整定轮次或策略"></select></label></div>
+<div class="filters">
+<label>工况<select id="env"></select></label>
+<label>负载<select id="level"></select></label>
+<label>试次<select id="trial"></select></label>
+</div>
+<div id="progress" role="status" hidden></div>
+<div id="empty" hidden></div>
+<div id="active">
+<div class="replay">
+<section class="player" id="player">
+<div id="movie"><div id="screen"></div><div class="overlay"><span>Gazebo 回放</span><span id="cameraLabel">工位近景</span><select hidden id="scene" aria-label="自由空间回放视角"><option value="station">工位近景 · 静态参考</option><option value="free">末端跟随 · 无工装</option></select></div><div id="loading">正在载入录像…</div></div>
+<div class="controls">
+<button id="play" disabled aria-label="播放" data-icon="play"></button><button id="reset" aria-label="回到起点" data-icon="reset"></button>
+<output id="now">00:00.0</output><input type="range" aria-label="仿真时间线" min="0" step="0.001" value="0" id="clock"><output id="end"></output>
+<select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option><option>4×</option></select>
+<button id="fullscreen" aria-label="切换全屏" data-icon="full"></button></div>
+</section>
+<section class="eventbox"><h2><span data-icon="timeline"></span>关键事件</h2><div id="events"></div></section>
+</div>
+<div id="trackBar" hidden>
+<div class="trackControls">
+<div class="modeTabs" role="group" aria-label="曲线内容">
+<button data-mode="compare" aria-pressed="true">轨迹对比</button>
+<button data-mode="difference" aria-pressed="false">设定 − 仿真</button>
+<button data-mode="norm" aria-pressed="false">综合误差</button>
+</div>
+<select id="frameChoice" aria-label="坐标系"><option value="paper">图示坐标系 · ΣW / ΣE</option><option value="wbc">WBC 原始系 · NED / TCP</option></select>
+</div>
+<div id="frameHint"></div>
+</div>
+<div class="charts" id="plots"></div>
+</div>
+<section class="tablebox">
+<div class="tablehead"><h2><span data-icon="table"></span>误差统计</h2><button id="download"><span data-icon="download"></span>导出 CSV</button></div>
+<div class="scroll"><table><thead><tr><th rowspan="2">工况</th><th rowspan="2">负载</th><th rowspan="2">试次</th><th rowspan="2">任务成功</th><th rowspan="2">精度达标</th><th colspan="3">位置误差 (mm)</th><th colspan="3">姿态误差 (°)</th></tr><tr><th>最小</th><th>平均</th><th>最大</th><th>最小</th><th>平均</th><th>最大</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p id="note"></p></section>
+<footer id="provenance"></footer>
+</main></div>
+<dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<h3>工况与负载</h3><p>E1 为理想轨迹跟踪，E2 使用时钟修复版，在 E1 基础上仅增加接触，每个任务与负载组合先比较 3 套参数，冻结后单独验证 4 次，E3 使用时钟修复版，无接触，启用摩擦、滞后和噪声，每项分别整定后验证 4 次，E4 同时包含接触和这些扰动。旧版 W2 平台的 E0、E1 分别对应这里的 E3、E4，录像内保留原编号。</p>
+<p>负载取自 contact_load_levels.yaml 的启用档位。无工装时不区分负载。E1 沿用原始任务轨迹，关闭接触与附加扰动。默认回放按 E4 对应任务的相机和初始工装位置绘制，工装仅供定位，不参与动力学，也不模拟接触动作。右上角可切换到原始无工装视角。E1 与 E2 直接使用 Gazebo 基座位姿。E3 与 E4 使用 PX4 估计的基座位姿。E3 与 E1 共用静态参考工位和无工装视角。PX4 保留原生传感器与安全保护。接触工况下，书写与擦黑板共用左下方黑板。上行写 windylab，下行写 2027。书写按 L1 毛笔、L2 画笔、L3 签字笔分档，采用等效弹簧笔尖，参数为仿真设定。</p>
+<h3>坐标系与跟踪曲线</h3>
+<p>位置取 WBC 的 TCP 原点。图示世界系 ΣW 以工位正前方为 +X、左方为 +Y、上方为 +Z，按当前场景与 Gazebo 世界轴对齐。WBC 原始世界系为 NED，图示位置由 (Y, X, −Z) 换算。图示末端系 ΣE 的 (x, y, z) 分别沿 TCP 的 (+Z, +X, +Y)，与 TCP 同原点。任务力和力矩沿工具轴取有符号分量，随末端转动。</p>
+<p>姿态用末端相对世界的单位四元数表示，设定与仿真统一符号。轨迹对比右上角显示三维距离和姿态夹角。切换到“设定 − 仿真”查看当前分量差，四元数分量差无量纲。“综合误差”与下表口径一致。曲线使用同一仿真时钟，缺测处断开。</p>
+<p><strong>Gazebo 接触负载对照</strong>　蓝线为仿真记录的大小，虚线来自该试次封存的负载 YAML。右上角显示参考值减实测值，全程可看，包括接触前和离开后的时段。差值只用于离线对照，不参与反馈或精度计数。灰色表示没有对应的参考值或记录。</p>
+<p>书写默认取笔尖接触力沿工具轴的投影，擦板默认取板面法向力。可切换两种投影，板面法向固定，工具轴随末端转动。擦板工具轴由 Gazebo 姿态插值得到。插装 YAML 仅设定几何间隙。</p>
+<p>阀门显示绕阀轴的接触力矩，灯泡显示夹爪传到灯泡轴的力矩，均可切换至工装实际阻力矩。点选启动或运行参考线图例可更改差值基准。这里的力矩取自工装轴，不等同于 TCP 局部力矩。点击峰值可定位到对应时刻。</p>
+<h3>误差与计数</h3><p>位置误差取末端三维距离，姿态误差取旋转夹角。统计按所选轮次或策略分组，平均值取组内所有有效采样点的算术平均。中断试次仅统计已记录部分，缺失区间不补零。</p>
+<p>任务成功按工装任务完成判定，无工装按完整执行判定。精度达标要求全程跟踪，WBC 全程与操作段的有效覆盖率均须达到 99.9%，位置峰值 ≤ 10 mm、姿态峰值 ≤ 5°。两项分别计数。点击表格行可选中对应工况，展开查看单次结果。</p>
+<h3>同步回放</h3><p>画面由 Gazebo 连杆与工装记录重绘。以任务指令起点为零秒，点击事件、进度条或曲线可定位。WBC 使用录像帧时间映射，Flying Hand 使用归档的任务起点偏移。</p></dialog>
+<div id="error" role="alert" hidden></div>
+</body></html>
