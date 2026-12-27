@@ -7,13 +7,19 @@
 <script defer src="snapshot.js?v=bulbspin2"></script>
 <script defer src="outcomes.js?v=bulbspin2"></script>
 <script defer src="tracking.js?v=bulbspin2"></script>
-<script defer src="replay.js?v=bulbspin2"></script>
-<style>#threadReadout:not([hidden]) + #events{top:86px}</style>
+<script defer src="improved.js?v=freshR1"></script>
+<script defer src="replay.js?v=freshR1"></script>
+<style>#threadReadout:not([hidden]) + #events{top:86px}
+#papers button{white-space:nowrap}
+@media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
+@media(max-width:460px){#papers{padding:0 9px;gap:8px;justify-content:space-between}#papers button,#papers .scenes{font-size:13px}}
+@media(max-width:360px){#papers{padding:0 5px;gap:5px}#papers button,#papers .scenes{font-size:12px}#papers .scenes svg{display:none}}
+</style>
 </head>
 <body>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 9l22 22M31 9 9 31"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="9" cy="31" r="6"/><circle cx="31" cy="31" r="6"/><path fill="currentColor" d="m20 13 7 7-7 7-7-7Z"/></svg>AeroTouch</div>
-<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
+<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
 <div class="tools"><button id="help"><span data-icon="info"></span>数据说明</button></div>
 </div></header>
 <div id="pending" hidden><span data-icon="book"></span><h2>相关文献待添加</h2><p>添加文献和配套仿真后，可在这里查看各任务的结果矩阵。</p></div>
@@ -29,7 +35,7 @@
     <dt>E1</dt><dd>无接触，理想轨迹跟踪</dd>
     <dt>E2</dt><dd>无接触，加入滞后、噪声、关节摩擦</dd>
     <dt>E3</dt><dd>仅接触（考虑接触摩擦力），<br>无附加滞后、噪声和关节摩擦</dd>
-    <dt>E4</dt><dd>接触（含接触摩擦力），<br>加入滞后、噪声、关节摩擦</dd>
+    <dt class="onlyE4">E4</dt><dd class="onlyE4">接触（含接触摩擦力），<br>加入滞后、噪声、关节摩擦</dd>
   </dl>
   <h3 id="loadHeading"></h3>
   <p id="loadMetric"></p>
@@ -79,6 +85,13 @@
 <footer id="provenance"></footer>
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<section id="improvedInfo" hidden>
+<h3>WBC 改进 · P3 组合方案</h3>
+<p>本轮独立复跑 100 个用例，E1 和 E2 各 20 次，E3 共 60 次。每个种子只启动一次，交接前中止计失败。E4 未纳入本轮。</p>
+<p>交接前连续验证 10 秒仿真状态，倾角峰值不超过 2°，高度极差不超过 0.1 m。E1、E2 要求完整完成轨迹，E3 还需通过物理工装判定。</p>
+<p>E1 全部 20 例和 E3 中的 48 例使用原配置重新仿真。E2 调整了推力软带、扰动观测器和角速度时钟保护。E3 阀门 L2、L3 和擦板 L3 同时采用上述调整与接触驱动模型修正。阀门还采用同步滚转与分档压紧。这 12 例的差异不能全部归因于控制器。</p>
+</section>
+<section id="originalInfo">
 <h3>工况与负载</h3>
 <p>E1 无接触，理想轨迹跟踪。E2 无接触，加入滞后、噪声和关节摩擦。E3 仅接触，考虑接触摩擦力，关闭附加滞后、噪声和关节摩擦。E4 同时考虑接触摩擦力、滞后、噪声和关节摩擦。四种工况均无风。</p>
 <p>WBC 的 E2 和 E3 均使用时钟修复版。E2 按任务整定，E3 按任务和负载整定。每组比较 3 套参数，冻结后独立验证 4 次。试次 ID 和原始录像保留采集编号，原 E3 对应现 E2，原 E2 对应现 E3。旧版 W2 的 E0、E1 分别对应现 E2、E4。</p>
@@ -92,7 +105,7 @@
 <p>E1、E2 执行同一条圆形轨迹，无实体阀门。E3、E4 以受控时段的阀轴累计角为准，须从零位出发、有指爪接触，峰值与 360° 相差小于 0.001 rad（约 0.0573°）。到位后卸力退出，无需反转。交回飞控后的运动不计入判定。</p>
 <p>E1 首轮第 3 次出现角速度时间戳异常，随后触发倾角保护。页面统计使用 PX4 时钟修复版、保持原种子和参数的整组复跑。首轮单独留档。</p>
 <p>角度曲线对比计划转角与 Gazebo 实测转角。曲线按 50 Hz 显示，峰值取工装原始采样。沿用各组冻结参数和种子，每组 4 次。Flying Hand 保留独立的历史往返任务，不能直接比较成功率。</p>
-<h3>坐标系与跟踪曲线</h3>
+</section><h3>坐标系与跟踪曲线</h3>
 <p>位置取 WBC 的 TCP 原点。图示世界系 ΣW 以工位正前方为 +X、左方为 +Y、上方为 +Z，按当前场景与 Gazebo 世界轴对齐。WBC 原始世界系为 NED，图示位置由 (Y, X, −Z) 换算。图示末端系 ΣE 的 (x, y, z) 分别沿 TCP 的 (+Z, +X, +Y)，与 TCP 同原点。任务力和力矩沿工具轴取有符号分量，随末端转动。</p>
 <p>姿态用末端相对世界的单位四元数表示，设定与仿真统一符号。轨迹对比右上角显示三维距离和姿态夹角。切换到“设定 − 仿真”查看当前分量差，四元数分量差无量纲。“综合误差”与下表口径一致。曲线使用同一仿真时钟，缺测处断开。</p>
 <p><strong>Gazebo 接触负载对照</strong>　蓝线为仿真记录的大小，虚线来自该试次封存的负载 YAML。右上角显示参考值减实测值，全程可看，包括接触前和离开后的时段。差值只用于离线对照，不参与反馈或精度计数。灰色表示没有对应的参考值或记录。</p>
