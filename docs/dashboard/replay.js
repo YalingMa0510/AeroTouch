@@ -66,7 +66,7 @@ const group=r=>r.source==='fh'?r.policy:r.source
 const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound&&r.task===state.task?(db.priorByRepeat.get(r.id)||r):r)
 const improved=()=>state.paper==='wbc-improved'
 const toolMode=()=>state.paper==='wbc'||improved()
-const conditions=()=>Object.keys(envs).filter(e=>!improved()||e!=='E4')
+const conditions=()=>Object.keys(envs)
 const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
 const levels=e=>free(e)?['free']:Object.keys(db.levels)
@@ -98,7 +98,7 @@ function renderLoadGuide(){
   $('loadMetric').textContent='Flying Hand 书写未配置分档负载。'
   return
  }
- $('loadMetric').textContent=loadMetrics[task]+(improved()?'（仅 E3）':'（仅 E3、E4）')
+ $('loadMetric').textContent=loadMetrics[task]+'（仅 E3、E4）'
  for(const l of Object.keys(db.levels)){
   const code=document.createElement('dt'),value=document.createElement('dd')
   code.textContent=levelName(l)
@@ -171,6 +171,10 @@ function renderOutcome(trial){
   note.hidden=false
  }
  const extra=trialNotes[trial.id]||{}
+ if(trial.improved&&trial.noVideo){
+  line('任务备注',trial.reason||'任务阶段无有效数据，计为失败。')
+  return
+ }
  if(trial.improved)line('跟踪误差','位置峰值 '+fmt(trial.stats[0][2])+' mm，姿态峰值 '+fmt(trial.stats[1][2])+'°。')
  if(trial.bulbSpin){
   const turns=n=>n==null?'未开始':n.toFixed(3)+' 圈'
@@ -186,7 +190,7 @@ function renderOutcome(trial){
    '峰值 '+trial.peakDeg.toFixed(3)+'°，受控结束时 '+trial.endDeg.toFixed(3)+'°。目标为单向 360°，无需回零。'
   line(noContact(trial.env)?'轨迹验证':'阀门实测',text)
  }
- if(!trial.complete)line('任务备注',extra.reason||trial.interruption||'未通过任务验收，记录未说明具体原因。')
+ if(!trial.complete)line('任务备注',trial.reason||extra.reason||trial.interruption||'未通过任务验收，记录未说明具体原因。')
  if(!trial.accurate){
   const [mm,deg]=trial.stats.map(a=>a[2])
   const over=trial.blocked?'联锁退出':mm>10&&deg>5?'位置和姿态均超限':mm>10?'位置超限':deg>5?'姿态超限':'覆盖不足'
@@ -200,8 +204,6 @@ function renderOutcome(trial){
 }
 function navigate(changes={},push=true){
  Object.assign(state,changes)
- if(improved()&&state.env==='E4')state.env='E3'
- for(const el of document.querySelectorAll('.onlyE4'))el.hidden=improved()
  $('improvedInfo').hidden=!improved()
  $('originalInfo').hidden=improved()
  state.firstRound=db.repeatByPrior.has(changes.trial)||
@@ -264,6 +266,10 @@ function navigate(changes={},push=true){
  if(!run||run.noVideo){
   $('empty').hidden=false;$('active').hidden=true
   if(task==='write'&&toolMode()&&!run){boardPreview();if(toolMode()&&!noContact(env)&&level!=='free')$('empty').querySelector('p').textContent=levelName(level)+' · 目标轨迹预览 · 等待正式验证';return}
+  if(run?.improved&&run.noVideo){
+   $('empty').textContent='无有效任务轨迹，已计入失败次数。'
+   return
+  }
   $('empty').innerHTML=icon('movie')+'<h2>'+(task==='write'?'WindyLab 书写待采集':run?.noVideo?'试次未进入任务阶段':version==='new'&&['E2','E3','E4'].includes(env)?'等待正式验证':'该组合暂无仿真记录')+'</h2><p>'+env+' · '+envs[env]+'　/　'+loadLabel(level)+'</p>'
   return
  }
@@ -289,22 +295,44 @@ function renderProgress(){
  const wasOpen=p.querySelector('details')?.open
  if(improved()){
   const all=rows(),hits=(list,key)=>list.filter(r=>r[key]).length
+  const e4=all.filter(r=>r.env==='E4')
+  const group=state.env==='E4'?e4:all.filter(r=>r.env!=='E4')
+  const shown=state.env==='E4'?'E4':'E1–E3'
   const total=document.createElement('strong')
-  total.textContent='任务成功 '+hits(all,'complete')+'/'+all.length+'（'+(100*hits(all,'complete')/all.length).toFixed(0)+'%）'
-  p.replaceChildren(total,'　精度达标 '+hits(all,'accurate')+'/'+all.length)
-  for(const env of conditions()){
-   const list=all.filter(r=>r.env===env)
+  const rate=Number((100*hits(group,'complete')/group.length).toFixed(1))
+  total.textContent=shown+' 任务成功 '+hits(group,'complete')+'/'+group.length+'（'+rate+'%）'
+  p.replaceChildren(total,'　精度达标 '+hits(group,'accurate')+'/'+group.length)
+  const loads=state.env==='E4'
+  for(const name of loads?Object.keys(db.levels):['E1','E2','E3']){
+   const list=group.filter(r=>(loads?r.level:r.env)===name)
    const label=document.createElement('span')
    label.style.whiteSpace='nowrap'
-   label.textContent=env+' 成功 '+hits(list,'complete')+'/'+list.length
+   label.textContent=name+' 成功 '+hits(list,'complete')+'/'+list.length
    p.append('　',label)
   }
-  const link=document.createElement('a')
-  link.href='../wbc-improved.csv'
-  link.download='AeroTouch-WBC-improved.csv'
-  link.textContent='下载逐次明细 CSV'
-  link.style.color='var(--teal)'
-  p.append('　',link)
+  if(loads){
+   const fail=new Map()
+   for(const r of group.filter(r=>!r.complete)){
+    const k=tasks[r.task]+' '+r.level
+    fail.set(k,(fail.get(k)||0)+1)
+   }
+   if(fail.size){
+    const note=document.createElement('div')
+    note.textContent='未通过的用例　'+[...fail].map(([name,n])=>name+' 共 '+n+' 例').join('、')
+    p.append(note)
+   }
+  }
+  const other=button(p,loads?'查看 E1–E3':'查看 E4（'+hits(e4,'complete')+'/'+e4.length+'）',
+   ()=>navigate({env:loads?'E3':'E4',level:state.level==='free'?'L1':state.level}))
+  other.style.cssText='margin-left:1em;color:var(--teal);font-weight:600'
+  for(const [name,text] of [['wbc-improved-e4','E4 明细'],['wbc-improved','全部 160 次 CSV']]){
+   const link=document.createElement('a')
+   link.href='../'+name+'.csv'
+   link.download='AeroTouch-'+name+'.csv'
+   link.textContent=text
+   link.style.color='var(--teal)'
+   p.append('　',link)
+  }
  }else p.textContent=db.live.message
  if(!improved()&&run?.bulbSpin){
   const group=rows().filter(r=>r.bulbSpin)
@@ -330,7 +358,7 @@ function renderProgress(){
   link.style.color='var(--teal)'
   p.append('　',link)
  }
- if(run?.bulbSpin&&run.env==='E4'){
+ if(!improved()&&run?.bulbSpin&&run.env==='E4'){
   const note=document.createElement('div')
   note.className='mapping'
   note.textContent='E4 复跑中，11 次在旋出前中断，L3 第 4 次在新灯入座后松夹。'
@@ -345,7 +373,7 @@ function renderProgress(){
  const mapping=document.createElement('div')
  mapping.className='mapping'
  mapping.textContent='E1、E2 无接触，工装仅作静态参考。E3、E4 考虑接触摩擦力。仅 E2、E4 加入滞后、噪声和关节摩擦。四种工况均无风。'
- if(improved())mapping.textContent='每例仅飞一次，交接前中止计失败。E3 阀门 L2、L3 和擦板 L3 修正了接触驱动模型。'
+ if(improved())mapping.textContent='每例仅飞一次，交接前中止计失败。E3、E4 的阀门 L2、L3 和擦板 L3 修正了接触驱动模型。'
  p.append(mapping)
  const pair=state.firstRound?db.repeatByPrior.get(run?.id):db.priorByRepeat.get(run?.id)
  if(pair){
@@ -535,8 +563,9 @@ async function toggle(){
 }
 // Serve the plots from Pages and keep the larger movie files in the same repository.
 const improvedMedia='https://raw.githubusercontent.com/YalingMa0510/AeroTouch/a1efb00ffa5598ee6830aedff81bcf577f7819b3/wbc-improved/'
-async function readImprovedSeries(seed){
- const response=await fetch('../p3/'+seed+'.bin')
+const e4Media='https://raw.githubusercontent.com/YalingMa0510/AeroTouch/87650f0b4ce6c9d9656d80a752bd7c1bcb21733d/wbc-e4/'
+async function readImprovedSeries(record){
+ const response=await fetch((record.env==='E4'?e4Media:'../p3/')+record.seed+'.bin')
  if(!response.ok)throw Error('曲线暂时无法读取，请刷新重试')
  const raw=response.body.pipeThrough(new DecompressionStream('gzip'))
  return new Response(raw).json()
@@ -551,7 +580,7 @@ async function setMovie(v,record,station){
  const request=new AbortController()
  v.request=request
  const file=record.seed+(station?'-station.mp4':'-video.mp4')
- const response=await fetch(improvedMedia+file,{signal:request.signal})
+ const response=await fetch((record.env==='E4'?e4Media:improvedMedia)+file,{signal:request.signal})
  if(!response.ok)throw Error('录像暂时无法读取，请刷新重试')
  const bytes=await response.arrayBuffer()
  if(v!==video||request.signal.aborted)return
@@ -567,7 +596,7 @@ async function openVideo(gen){
   v.onloadedmetadata=resolve
   v.onerror=()=>reject(Error('录像无法读取，请完整解压并使用 Chrome 或 Edge 播放'))
  })
- const dataReady=run.improved?readImprovedSeries(run.seed):get(base+'series.json')
+ const dataReady=run.improved?readImprovedSeries(run):get(base+'series.json')
  const [data]=await Promise.all([dataReady,meta,setMovie(v,run,run.station)])
  if(gen!==generation)return
  if(data.valveAngle&&run.angleEvents){

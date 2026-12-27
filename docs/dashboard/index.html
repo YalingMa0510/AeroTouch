@@ -7,8 +7,8 @@
 <script defer src="snapshot.js?v=bulbspin2"></script>
 <script defer src="outcomes.js?v=bulbspin2"></script>
 <script defer src="tracking.js?v=bulbspin2"></script>
-<script defer src="improved.js?v=freshR1"></script>
-<script defer src="replay.js?v=freshR1"></script>
+<script defer src="improved.js?v=freshE4R1"></script>
+<script defer src="replay.js?v=freshE4R1"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -35,7 +35,7 @@
     <dt>E1</dt><dd>无接触，理想轨迹跟踪</dd>
     <dt>E2</dt><dd>无接触，加入滞后、噪声、关节摩擦</dd>
     <dt>E3</dt><dd>仅接触（考虑接触摩擦力），<br>无附加滞后、噪声和关节摩擦</dd>
-    <dt class="onlyE4">E4</dt><dd class="onlyE4">接触（含接触摩擦力），<br>加入滞后、噪声、关节摩擦</dd>
+    <dt>E4</dt><dd>接触（含接触摩擦力），<br>加入滞后、噪声、关节摩擦</dd>
   </dl>
   <h3 id="loadHeading"></h3>
   <p id="loadMetric"></p>
@@ -87,9 +87,9 @@
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
 <section id="improvedInfo" hidden>
 <h3>WBC 改进 · P3 组合方案</h3>
-<p>本轮独立复跑 100 个用例，E1 和 E2 各 20 次，E3 共 60 次。每个种子只启动一次，交接前中止计失败。E4 未纳入本轮。</p>
-<p>交接前连续验证 10 秒仿真状态，倾角峰值不超过 2°，高度极差不超过 0.1 m。E1、E2 要求完整完成轨迹，E3 还需通过物理工装判定。</p>
-<p>E1 全部 20 例和 E3 中的 48 例使用原配置重新仿真。E2 调整了推力软带、扰动观测器和角速度时钟保护。E3 阀门 L2、L3 和擦板 L3 同时采用上述调整与接触驱动模型修正。阀门还采用同步滚转与分档压紧。这 12 例的差异不能全部归因于控制器。</p>
+<p>E1–E3 已完成 100 次独立复跑。E4 新增 60 次，覆盖书写、擦板、插装、拧阀门、换灯泡，每项按三档负载各测试 4 次。每个用例仅启动一次，交接前中止计失败。</p>
+<p>E4 同时启用接触、滞后、噪声和关节摩擦。精度要求全程和操作段的有效覆盖率均不低于 99.9%，位置峰值不超过 10 mm，姿态峰值不超过 5°。每次在交接前连续检查 10 秒仿真状态，倾角峰值不超过 2°，高度极差不超过 0.1 m。任务成功要求正常退出并走完全程，E3、E4 还须通过工装判据。精度单独计数。没有有效任务轨迹时不计达标，误差栏显示 —。</p>
+<p>E1 全部和 E3 的 48 例使用原配置重新仿真。E2、E4 全部启用推力软带、扰动观测器和角速度时钟保护。E3、E4 的阀门 L2、L3 与擦板 L3 在采用上述调整的同时修正接触驱动模型，阀门还采用同步滚转和分档压紧。涉及模型修改的差异不能全部归因于控制器。</p>
 </section>
 <section id="originalInfo">
 <h3>工况与负载</h3>
