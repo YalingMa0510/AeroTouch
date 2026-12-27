@@ -322,10 +322,30 @@ function renderProgress(){
     p.append(note)
    }
   }
+  if(loads){
+   const pair=(isE4Archive?latestRuns:archivedE4).find(r=>r.sealed===run?.sealed)
+   const bar=document.createElement('div')
+   const tag=document.createElement('strong')
+   tag.textContent=isE4Archive?'当前为首轮记录':'当前为完整复验'
+   if(pair&&run){
+    const ref=isE4Archive?run:pair
+    tag.textContent+=' · 种子 '+run.seed+' 首轮'+(ref.complete?'成功':'失败')+' → 复验成功'
+   }
+   bar.append(tag,'　')
+   if(pair){
+    const link=document.createElement('a')
+    link.href='?'+new URLSearchParams({paper:'wbc-improved',task:pair.task,env:'E4',level:pair.level,trial:pair.id})
+    link.textContent=isE4Archive?'查看同种子复验结果 →':'对照同种子首轮回放'
+    link.style.color='var(--teal)'
+    link.dataset.round='switch'
+    bar.append(link)
+   }
+   p.append(bar)
+  }
   const other=button(p,loads?'查看 E1–E3':'查看 E4（'+hits(e4,'complete')+'/'+e4.length+'）',
    ()=>navigate({env:loads?'E3':'E4',level:state.level==='free'?'L1':state.level}))
   other.style.cssText='margin-left:1em;color:var(--teal);font-weight:600'
-  for(const [name,text] of [['wbc-improved-e4','E4 明细'],['wbc-improved','全部 160 次 CSV']]){
+  for(const [name,text] of [['wbc-improved-e4','复验 E4 明细'],['wbc-improved-e4-r1','首轮 E4 明细'],['wbc-improved','最新 160 次 CSV']]){
    const link=document.createElement('a')
    link.href='../'+name+'.csv'
    link.download='AeroTouch-'+name+'.csv'
@@ -373,7 +393,7 @@ function renderProgress(){
  const mapping=document.createElement('div')
  mapping.className='mapping'
  mapping.textContent='E1、E2 无接触，工装仅作静态参考。E3、E4 考虑接触摩擦力。仅 E2、E4 加入滞后、噪声和关节摩擦。四种工况均无风。'
- if(improved())mapping.textContent='每例仅飞一次，交接前中止计失败。E3、E4 的阀门 L2、L3 和擦板 L3 修正了接触驱动模型。'
+ if(improved())mapping.textContent='每轮每例仅飞一次，交接前中止计失败。E3、E4 的阀门 L2、L3 和擦板 L3 修正了接触驱动模型。'
  p.append(mapping)
  const pair=state.firstRound?db.repeatByPrior.get(run?.id):db.priorByRepeat.get(run?.id)
  if(pair){
@@ -563,7 +583,7 @@ async function toggle(){
 }
 // Serve the plots from Pages and keep the larger movie files in the same repository.
 const improvedMedia='https://raw.githubusercontent.com/YalingMa0510/AeroTouch/a1efb00ffa5598ee6830aedff81bcf577f7819b3/wbc-improved/'
-const e4Media='https://raw.githubusercontent.com/YalingMa0510/AeroTouch/87650f0b4ce6c9d9656d80a752bd7c1bcb21733d/wbc-e4/'
+const e4Media=isE4Archive?'https://raw.githubusercontent.com/YalingMa0510/AeroTouch/87650f0b4ce6c9d9656d80a752bd7c1bcb21733d/wbc-e4/':'https://raw.githubusercontent.com/YalingMa0510/AeroTouch/63138a4637b435c3247bf78d4632ba8818eb2f2c/wbc-e4-r7/'
 async function readImprovedSeries(record){
  const response=await fetch((record.env==='E4'?e4Media:'../p3/')+record.seed+'.bin')
  if(!response.ok)throw Error('曲线暂时无法读取，请刷新重试')
