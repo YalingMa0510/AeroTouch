@@ -8,18 +8,33 @@
 <script defer src="outcomes.js?v=bulbspin2"></script>
 <script defer src="tracking.js?v=bulbspin2"></script>
 <script defer src="improved.js?v=63138a4637"></script>
-<script defer src="replay.js?v=63138a4637"></script>
+<script defer src="aerotouch.js?v=at01"></script>
+<script defer src="replay.js?v=at01"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
 @media(max-width:460px){#papers{padding:0 9px;gap:8px;justify-content:space-between}#papers button,#papers .scenes{font-size:13px}}
 @media(max-width:360px){#papers{padding:0 5px;gap:5px}#papers button,#papers .scenes{font-size:12px}#papers .scenes svg{display:none}}
-</style>
+#papers{gap:clamp(12px,2vw,29px)}
+ #progress .atbar{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:6px}
+ #progress .atbar a,#progress .atbar button,#aeroInfo a{font-weight:650;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+ #progress .atbar a:hover,#progress .atbar button:hover{color:var(--ink)}
+ #progress .atcompare{margin:9px 0 2px}
+ #progress .atcompare table{font-variant-numeric:tabular-nums;min-width:590px;width:100%;margin:8px 0;border-collapse:collapse}
+ #progress .atcompare td,#progress .atcompare th{padding:7px 11px;text-align:right}
+ #progress .atcompare tr[aria-current=true]{background:#dcf2ec}
+ #progress .atcompare a{color:var(--teal);font-weight:650;text-decoration:underline}
+ #progress .atcompare .bad{color:#a14126}
+ #progress .atdesc{font-size:13px;margin-top:4px;line-height:1.6}
+ @media(max-width:1000px){.top{grid-template-columns:auto 1fr}.brand{padding:13px 16px}.tools{grid-column:2;grid-row:1}#papers{grid-row:2;grid-column:1/-1;height:43px;gap:18px;justify-content:center;padding:0 12px}}
+ @media(max-width:525px){#papers{gap:6px;justify-content:space-between;padding:0 8px}#papers button,#papers .scenes{font-size:clamp(11px,3.1vw,14px)}#papers .scenes svg{display:none}}
+ @media(max-width:380px){#papers{height:auto;flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:0}#papers button,#papers .scenes{height:32px}}
+ </style>
 </head>
 <body>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 9l22 22M31 9 9 31"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="9" cy="31" r="6"/><circle cx="31" cy="31" r="6"/><path fill="currentColor" d="m20 13 7 7-7 7-7-7Z"/></svg>AeroTouch</div>
-<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
+<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="aerotouch">AeroTouch</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
 <div class="tools"><button id="help"><span data-icon="info"></span>数据说明</button></div>
 </div></header>
 <div id="pending" hidden><span data-icon="book"></span><h2>相关文献待添加</h2><p>添加文献和配套仿真后，可在这里查看各任务的结果矩阵。</p></div>
@@ -85,6 +100,24 @@
 <footer id="provenance"></footer>
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<section id="aeroInfo" hidden>
+<h3>AeroTouch · 空中多任务接触操作</h3>
+<p>这里展示新控制库在 PX4 SITL 与 Gazebo 中的实际闭环记录。五种工具共用一个控制库。控制器依据质心扰动估计与方向误差，计算短时制动余量，向全身控制的平动跟踪代价加入有界修正。插装统一按最窄孔半径 13 mm 估算孔口和销尖的侧向间隙，另留 0.4 mm。短时外推只计平移，验收使用各档实际孔径。工装真值只参与离线验收。</p>
+<p>无风回归沿用 WBC 改进第 7 轮的参考、动力学插件与每组底层参数。每个任务与负载选第一个种子，另含其余三次重载旋阀和一次窄间隙插装。各档样本量不同，结果仅适用于这些用例。风扰组单独统计，每项任务选 L2，对同一输入加入标称 9.5 m/s 迎风，湍流强度 0.1。风速和风载统计取记录窗口内插件回读的满幅段（加载比例大于 99%），中断时不外推。</p>
+<p>任务成功要求完整飞行及通过各工装验收。原始指令跟踪按全程与操作段 50 Hz 评分，两窗覆盖率均须达到 99.9%，位置峰值 ≤10 mm，姿态峰值 ≤5°。中止计失败，中止前的数字只描述已记录片段。联合达标表示任务与精度同时通过。</p>
+<p>该原型仍用模拟动捕、已知工装几何和预设轨迹。控制器使用合力区间，无法据此确定真实接触力。短时制动能力采用经验估计，尚未验证完整后备策略、无传感器精确控力、真人遥操作或实机可靠性。</p>
+<p><b>无风对照</b>　19 次中有 15 次任务成功、14 次联合达标。R7 同组分别为 19 次和 17 次。重载旋阀 863011、879876 的位置峰值从 20.89、11.16 mm 降至 7.39、8.77 mm，另一次 854928 从 7.06 升至 12.14 mm。两次窄间隙插装都未碰壁，最小间隙一升一降。当前结果不支持整体优于 R7。</p>
+<p><b>迎风对照</b>　L2 五个种子在无风与迎风时均有 3/5 联合达标。书写、插装、旋阀在两组均通过，但位置峰值分别从 4.66、3.50、4.86 mm 增至 7.38、5.54、6.82 mm。擦板与换灯在无风时也中断，现有数据无法将失败归因于风。</p>
+<details><summary>无风组中断记录与排查线索</summary>
+<p>换灯 L1、L2、L3 在约 46 s 处连续 10 拍求解失败。保护前最后一个 1 s 统计窗内，偏航约束使用松弛的次数分别为 185、170、218 拍，每窗 250 拍。擦板 L2 因倾角达到 25.26° 超出 25° 上限，最后一窗偏航松弛 91/249 拍。R7 同种子的这四例全程均为 0 拍。</p>
+<p>偏航松弛是排查线索，不能据此确定失稳原因。下载表中提供每个试次的每秒最高松弛拍数。中断试次可能含保护切换后的大误差，请结合事件时间阅读。</p>
+</details>
+<details><summary>联合估计能减少多少误停？独立的一维制动算例</summary>
+<p>在 10,000 组相同输入下，仅检查延时段会错误放行 2,773 次。把接触和风的各自上限相加，误停 2,825 次。直接限制二者之和，误停 196 次。后两者在该模型中均未错误放行。此算例单独统计，不计入飞行成功率。</p>
+<p>模型质量 2 kg，延时内匀速，随后恒力制动。两种同向载荷各取 0–4 N，合力观测误差在 ±0.2 N 内。制动力取 4–10 N，速度 0.02–0.16 m/s，延时 20–80 ms，余量 1–20 mm。各输入独立均匀抽样，随机种子 20261227。用真实载荷下的制停距离判定放行是否正确。</p>
+</details>
+<p><a href="../aerotouch.csv" download>下载全部试次与同种子对照</a></p>
+</section>
 <section id="improvedInfo" hidden>
 <h3>WBC 改进 · P3 组合方案</h3>
 <p>E1–E3 保留已核验的 100 例。E4 覆盖 5 项任务、3 档负载，每组 4 个种子。首轮成功 50/60，精度达标 53/60。最新完整复验成功 60/60，精度达标 58/60。首轮失败的 10 例本轮均成功。两例阀门 L3 的位置误差峰值超过 10 mm，种子 879876 为 11.16 mm，种子 863011 为 20.89 mm。切换批次可对照同一种子的录像与曲线。</p>
