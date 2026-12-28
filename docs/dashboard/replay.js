@@ -663,13 +663,21 @@ async function toggle(){
 const improvedMedia='https://raw.githubusercontent.com/YalingMa0510/AeroTouch/a1efb00ffa5598ee6830aedff81bcf577f7819b3/wbc-improved/'
 const e4Media=isE4Archive?'https://raw.githubusercontent.com/YalingMa0510/AeroTouch/87650f0b4ce6c9d9656d80a752bd7c1bcb21733d/wbc-e4/':'https://raw.githubusercontent.com/YalingMa0510/AeroTouch/63138a4637b435c3247bf78d4632ba8818eb2f2c/wbc-e4-r7/'
 async function fetchReplay(url,options){
- for(let attempt=0;attempt<5;attempt++){
+ const remote=url.startsWith(aeroMedia)
+ const file=remote?url.slice(aeroMedia.length):''
+ const blob=remote?aeroBlobs[file]:null
+ for(let attempt=0;attempt<6;attempt++){
   if(options?.signal?.aborted)throw new DOMException('Aborted','AbortError')
+  const alternate=blob&&attempt===2
+  const src=alternate?'https://api.github.com/repos/YalingMa0510/AeroTouch/git/blobs/'+blob:
+     attempt&&remote?url+'?retry='+attempt:url
   try{
-   const response=await fetch(url,options)
-   if(response.ok||attempt===4||![429,502,503,504].includes(response.status))return response
-  }catch(e){if(e.name==='AbortError'||attempt===4)throw e}
-  await new Promise(resolve=>setTimeout(resolve,550*2**attempt))
+   const opts=alternate?{...options,headers:{Accept:'application/vnd.github.raw+json'}}:
+     attempt?{...options,cache:'reload'}:options
+   const response=await fetch(src,opts)
+   if(response.ok||attempt===5||(!remote&&response.status<500))return response
+  }catch(e){if(e.name==='AbortError'||attempt===5)throw e}
+  await new Promise(resolve=>setTimeout(resolve,[350,700,1350,2400,4000][attempt]))
  }
 }
 async function readImprovedSeries(record){
