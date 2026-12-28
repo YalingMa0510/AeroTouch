@@ -19,10 +19,10 @@ const icons={
 const icon=k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
 const tasks={write:'书写',wipe:'擦黑板',insert:'插装',valve:'拧阀门',bulb:'换灯泡'}
-const envs={E1:'无接触，理想轨迹跟踪',E2:'无接触，加入滞后、噪声、关节摩擦',E3:'仅接触（考虑接触摩擦力），无附加滞后、噪声和关节摩擦',E4:'接触（含接触摩擦力），加入滞后、噪声、关节摩擦'}
-const envShort={E1:envs.E1,E2:'无接触 · 有扰动',E3:'仅接触 · 含接触摩擦',E4:'接触 · 有扰动'}
+const envs={E1:'无接触，理想轨迹跟踪',E2:'无接触，加入滞后、噪声、关节摩擦',E3:'仅接触（考虑接触摩擦力），无附加滞后、噪声和关节摩擦',E4:'接触（含接触摩擦力），加入滞后、噪声、关节摩擦',E5:'E4 + 左侧轴流风机等效侧风，面向板从左向右，6 m/s'}
+const envShort={E1:envs.E1,E2:'无接触 · 有扰动',E3:'仅接触 · 含接触摩擦',E4:'接触 · 有扰动',E5:'左侧风 6 m/s'}
 const noContact=e=>e==='E1'||e==='E2'
-const versions={aerotouch:{aerotouch:'E1–E4 · 无风',aerowind:'迎风 9.5 m/s · L2'},'wbc-improved':{improved:'P3 组合方案 · 连续悬停验证'},wbc:{new:'本轮 · W2 重新整定'},flyinghand:{fixed:'固定参数 · 独立测试',adaptive:'分场景参数 · 独立测试'}}
+const versions={aerotouch:{aerotouch:'E1–E4 无风 · E5 左侧风',aerowind:'迎风 9.5 m/s · L2'},'wbc-improved':{improved:'P3 组合方案 · 连续悬停验证'},wbc:{new:'本轮 · W2 重新整定'},flyinghand:{fixed:'固定参数 · 独立测试',adaptive:'分场景参数 · 独立测试'}}
 const labels={start_motion:'开始运动',position_10mm:'位置首次超差',orientation_5deg:'姿态首次超差',operation:'操作',contact:'接触',entry:'入孔',collision:'碰撞',protection:'保护触发',truncated:'中断',rotor_clipping:'旋翼限幅',actuator_saturation:'执行器饱和',motor_clipping:'电机限幅',joint_speed:'关节超速',solver_error:'求解失败',invalid_control_tick:'控制无效',invalid_state:'状态无效',interface_speed:'接口超速',disabled:'停用'}
 const state={paper:'wbc',task:'insert',env:'E4',level:'L1',version:null}
 let db,run,series,video,generation=0,frame=0,charts=[],events=[],csv=[],opened='',elapsed=0
@@ -61,13 +61,13 @@ const fmt=n=>Number.isFinite(n)?n.toFixed(3):'—'
 const options=(el,items,value)=>{el.replaceChildren(...items.map(([k,v])=>new Option(v,k)));el.value=value;el.disabled=items.length<2}
 const trialOrder=(a,b)=>(db.order[a.id]??a.seed)-(db.order[b.id]??b.seed)
 const trialLabel=(r,i)=>[r.id,'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.seed]
-const group=r=>r.source==='fh'?r.policy:r.source
+const group=r=>r.source==='fh'?r.policy:r.source==='e5'?'aerotouch':r.source
 // The eight repeats use the original seeds. Count one round at a time.
 const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound&&r.task===state.task?(db.priorByRepeat.get(r.id)||r):r)
 const improved=()=>state.paper==='wbc-improved'
 const aero=()=>state.paper==='aerotouch'
 const toolMode=()=>state.paper==='wbc'||improved()||aero()
-const conditions=()=>aero()&&state.version==='aerowind'?['E4']:Object.keys(envs)
+const conditions=()=>aero()&&state.version==='aerowind'?['E4']:Object.keys(envs).filter(e=>aero()||e!=='E5')
 const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
 const levelName=(l,t=state.task)=>l+' '+(t==='write'?db.levels[l].write.tool:db.levels[l].label)
 const levels=e=>aero()&&state.version==='aerowind'?['L2']:free(e)?['free']:Object.keys(db.levels)
@@ -99,7 +99,7 @@ function renderLoadGuide(){
   $('loadMetric').textContent='Flying Hand 书写未配置分档负载。'
   return
  }
- $('loadMetric').textContent=loadMetrics[task]+'（仅 E3、E4）'
+ $('loadMetric').textContent=loadMetrics[task]+(aero()?'（E3、E4、E5）':'（仅 E3、E4）')
  for(const l of Object.keys(db.levels)){
   const code=document.createElement('dt'),value=document.createElement('dd')
   code.textContent=levelName(l)
@@ -208,6 +208,8 @@ function navigate(changes={},push=true){
  $('improvedInfo').hidden=!improved()
  $('originalInfo').hidden=improved()||aero()
  $('aeroInfo').hidden=!aero()
+ for(const el of document.querySelectorAll('.e5guide'))el.hidden=!aero()||state.version==='aerowind'
+ if(!aero()&&state.env==='E5')state.env='E4'
  if(aero()&&state.version==='aerowind'){
   state.env='E4';state.level='L2'
  }
@@ -264,7 +266,7 @@ function navigate(changes={},push=true){
  if(run?.valveTarget===360){
   $('provenance').textContent='原始记录  '+run.id+'   ·   '+env+' '+envs[env]+(noContact(env)?' · 无接触轨迹':' · Gazebo 阀轴实测')
  }
- if(run?.aero)$('provenance').textContent='AeroTouch · '+versions.aerotouch[run.source]+' · '+run.id+' · Gazebo 连杆与工装回放'
+ if(run?.aero)$('provenance').textContent='AeroTouch · '+(run.source==='e5'?'E5 左侧风 6 m/s':run.windCase?'迎风 9.5 m/s · L2':'E1–E4 无风')+' · '+run.id+' · Gazebo 连杆与工装回放'
  if(run?.station)$('provenance').textContent+='　·　工位近景采用 E4 的静态工装，仅供定位'
  if(task==='write'&&toolMode()&&level!=='free')$('provenance').textContent+=(run?'　·　':'')+levelName(level)+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m · 接触半径 '+db.levels[level].write.tip_radius_mm+' mm · 仿真设定'
  if(toolMode()&&run&&!noContact(env)&&['wipe','bulb'].includes(task))$('provenance').textContent+='　·　'+(task==='wipe'?'左下黑板 · windylab / 2027':'左上灯座')
@@ -300,7 +302,8 @@ function restore(){
 function renderProgress(){
  const p=$('progress')
  if(aero()){
-  const all=rows(), count=f=>all.filter(f).length, n=all.length
+  const side=state.env==='E5'
+  const all=rows().filter(r=>(r.source==='e5')===side), count=f=>all.filter(f).length, n=all.length
   const head=document.createElement('strong')
   const cell=all.filter(r=>r.task===state.task&&r.env===state.env&&r.level===(free(state.env)?'free':state.level))
   const pct=(x,total)=>total?Number((100*x/total).toFixed(1))+'%':'—'
@@ -311,22 +314,27 @@ function renderProgress(){
   head.textContent='当前格任务成功 '+hits+'/'+cell.length+'（'+pct(hits,cell.length)+'）'
   const totals=document.createElement('div')
   totals.className='attotals'
-  totals.textContent=(wind?'迎风 L2':'无风 E1–E4')+'　任务成功 '+overall+'/'+n+'（'+pct(overall,n)+'）　精度达标 '+count(r=>r.accurate)+'/'+n+'　联合达标 '+count(r=>r.accurate&&r.complete)+'/'+n
-  const envLine=wind?'':'　'+state.env+' 任务成功 '+h+'/'+current.length+'（'+pct(h,current.length)+'）'
+  totals.textContent=(side?'E5 左侧风 6 m/s':wind?'迎风 L2':'无风 E1–E4')+'　任务成功 '+overall+'/'+n+'（'+pct(overall,n)+'）　精度达标 '+count(r=>r.accurate)+'/'+n+'　联合达标 '+count(r=>r.accurate&&r.complete)+'/'+n
+  const envLine=wind||side?'':'　'+state.env+' 任务成功 '+h+'/'+current.length+'（'+pct(h,current.length)+'）'
   const line=document.createElement('div')
   line.className='atdesc'
   line.textContent=run?.wind?'插件回读均速 '+run.wind.mean.toFixed(2)+' m/s · 峰值 '+run.wind.peak.toFixed(2)+' m/s · 平均风载 '+run.wind.mean_load.toFixed(2)+' N · 满幅 '+run.wind.duration.toFixed(1)+' s':state.version==='aerowind'?'风扰试次未获得完整操作窗口，详见记录。':'同种子对照'
-  if(run&&!run.windCase){
-   line.textContent+='　位置峰值（mm） · '+run.baseName+' '+fmt(run.oldPeak)+' → 本次 '+fmt(run.stats[0]?.[2])+(run.finished?'':'（截至中断）')
+  if(side&&run?.wind){
+   line.textContent+='　面向板从左向右 · 向右均值 '+run.wind.rightward.toFixed(2)+' m/s'
+   totals.textContent+='　同种子 E4 无风成功 '+count(r=>r.oldSuccess)+'/'+n+'，联合 '+count(r=>r.oldSuccess&&r.oldAccuracy)+'/'+n
   }
-  if(!wind){
+  if(run&&(!run.windCase||side)){
+   const refCut=side&&aeroRuns.find(r=>r.id===run.calm)?.finished===false
+   line.textContent+='　位置峰值（mm） · '+run.baseName+' '+fmt(run.oldPeak)+(refCut?'（截至中断）':'')+' → 本次 '+fmt(run.stats[0]?.[2])+(run.finished?'':'（截至中断）')
+  }
+  if(!wind&&!side){
    const first=count(r=>r.firstSuccess)
    totals.textContent+='　按首次尝试计 '+first+'/'+n
    if(cell.some(r=>r.handoverRetry))line.textContent+='　种子 973387 首次因悬停检查脚本异常未进入任务，表内为同种子补测。'
   }
   if(run?.fixtureMetric!=null){
    const name=run.task==='insert'?'最小间隙（mm）':'旋阀终角（°）'
-   line.textContent+='　'+name+(run.windCase?'':' · '+run.baseName+' '+fmt(run.fixtureOld)+' → ')+fmt(run.fixtureMetric)
+   line.textContent+='　'+name+(run.windCase&&!side?'':' · '+run.baseName+' '+fmt(run.fixtureOld)+' → ')+fmt(run.fixtureMetric)
   }
   const bar=document.createElement('div')
   bar.className='atbar'
@@ -336,17 +344,40 @@ function renderProgress(){
    bar.append(a)
   }
   if(run){
-   link('对照 WBC 改进 · 同种子','?'+new URLSearchParams({paper:'wbc-improved',trial:run.baseline}))
-   const other=aeroRuns.find(r=>r.seed===run.seed&&r.source!==run.source)
-   if(other)link(other.windCase?'看同种子迎风试次':'看同种子无风试次','?'+new URLSearchParams({paper:'aerotouch',trial:other.id}))
+   if(side)link('同种子 E4 无风 · AeroTouch','?'+new URLSearchParams({paper:'aerotouch',trial:run.calm}))
+   else link(wind?'WBC 改进 · 无风参考':'对照 WBC 改进 · 同种子','?'+new URLSearchParams({paper:'wbc-improved',trial:run.baseline}))
+   for(const other of aeroRuns.filter(r=>r.seed===run.seed&&r.source!==run.source&&r.level===run.level&&r.task===run.task)){
+    if(side||other.source==='e5'&&wind)continue
+    link(other.source==='e5'?'同种子 E5 左侧风':other.windCase?'同种子迎风 9.5 m/s':'同种子 E4 无风','?'+new URLSearchParams({paper:'aerotouch',trial:other.id}))
+   }
   }
-  link('成功率汇总 CSV','../aerotouch-summary.csv',true)
-  link('全部试次 CSV','../aerotouch.csv',true)
+  const stem=side?'../aerotouch-e5':'../aerotouch'
+  link('成功率汇总 CSV',stem+'-summary.csv',true)
+  link(side?'E5 逐次 CSV':'无风与迎风 CSV',stem+'.csv',true)
   button(bar,'方法与评分说明',()=>$('info').showModal())
   p.replaceChildren(head,'　联合达标 '+cell.filter(r=>r.complete&&r.accurate).length+'/'+cell.length+envLine,totals,line,bar)
+  if(side){
+   const levelsTable=document.createElement('details')
+   levelsTable.className='atcompare'
+   levelsTable.innerHTML='<summary>按任务比较 E4 无风与 E5 左侧风</summary><div class="scroll"><table><thead><tr><th>任务</th><th>E4 成功</th><th>E5 成功</th><th>E4 联合</th><th>E5 联合</th><th>E5 L1 联合</th><th>L2 联合</th><th>L3 联合</th></tr></thead><tbody></tbody></table></div>'
+   for(const [id,label] of Object.entries(tasks)){
+    const taskRows=all.filter(r=>r.task===id)
+    const row=levelsTable.querySelector('tbody').insertRow()
+    const ratio=(data,pred)=>data.filter(pred).length+'/'+data.length
+    if(id===state.task)row.setAttribute('aria-current','true')
+    const joint=r=>r.complete&&r.accurate
+    for(const text of [label,ratio(taskRows,r=>r.oldSuccess),ratio(taskRows,r=>r.complete),ratio(taskRows,r=>r.oldSuccess&&r.oldAccuracy),ratio(taskRows,joint),...['L1','L2','L3'].map(l=>ratio(taskRows.filter(r=>r.level===l),joint))])
+     row.insertCell().textContent=text
+   }
+   const note=document.createElement('p')
+   note.textContent='两组都使用当前 AeroTouch 控制器。联合达标要求任务与精度同时通过。各档仅四次，风向或控制器的独立作用仍需专门对照。'
+   levelsTable.append(note)
+   p.append(levelsTable)
+  }
   const details=document.createElement('details')
   details.className='atcompare'
   details.innerHTML='<summary>全部试次对照 · 点击种子查看回放</summary><div class="scroll"><table><thead><tr><th>工况</th><th>任务</th><th>档位</th><th>次序</th><th>种子</th><th>完成</th><th>精度</th><th>位置 mm</th><th>姿态 °</th><th>无风基线联合</th></tr></thead><tbody></tbody></table></div>'
+  if(side)details.querySelector('th:last-child').textContent='E4 无风联合'
   for(const r of [...all].sort((a,b)=>a.env.localeCompare(b.env)||Object.keys(tasks).indexOf(a.task)-Object.keys(tasks).indexOf(b.task)||a.level.localeCompare(b.level)||a.replicate-b.replicate)){
    const tr=details.querySelector('tbody').insertRow()
    if(run?.id===r.id)tr.setAttribute('aria-current','true')
@@ -364,7 +395,7 @@ function renderProgress(){
    pass(r.oldSuccess&&r.oldAccuracy)
   }
   const foot=document.createElement('p')
-  foot.textContent='位置和姿态列为峰值。中断试次显示截至中断的记录，可能包含保护切换。'+(state.version==='aerowind'?'R7 为无风历史记录，风况不同，不能将差异全部归因于控制器。':'WBC 改进同组联合达标 '+count(r=>r.oldSuccess&&r.oldAccuracy)+'/'+n+'。各次飞行有运行波动，单次差异不代表因果效应。')
+  foot.textContent='位置和姿态列为峰值。中断试次显示截至中断的记录，可能包含保护切换。'+(side?'对照为同种子的 AeroTouch E4 无风试次。每格四次，不能单独归因于风。':state.version==='aerowind'?'R7 为无风历史记录，风况不同，不能将差异全部归因于控制器。':'WBC 改进同组联合达标 '+count(r=>r.oldSuccess&&r.oldAccuracy)+'/'+n+'。各次飞行有运行波动，单次差异不代表因果效应。')
   details.append(foot)
   details.querySelector('summary').textContent='全部试次对照 · '+n+' 次，点击种子查看回放'
   p.append(details)
@@ -779,7 +810,7 @@ async function init(){
   // Some W2 repeats have a different public id. Match the experiment, not the file name.
   const pair=paper==='wbc-improved'&&state.paper==='wbc'||paper==='wbc'&&improved()
   if(paper==='aerotouch'||aero()&&paper==='wbc-improved'){
-   const env=state.env,level=free(env)?'free':state.level
+   const env=state.env==='E5'?'E4':state.env,level=free(env)?'free':state.level
    const match=db.runs.find(r=>group(r)===version&&r.env===env&&r.task===state.task&&r.level===level&&r.seed===run?.seed)
    navigate({paper,version,env,level,trial:match?.id})
    return
