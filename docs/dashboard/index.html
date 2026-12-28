@@ -10,7 +10,8 @@
 <script defer src="improved.js?v=63138a4637"></script>
 <script defer src="aerotouch.js?v=e5side1"></script>
 <script defer src="e5.js?v=e5side1"></script>
-<script defer src="replay.js?v=e5side1"></script>
+<script defer src="v2.js?v=v2-2adea9447d"></script>
+<script defer src="replay.js?v=v2-2adea9447d"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -35,11 +36,15 @@
  @media(max-width:525px){#papers{gap:6px;justify-content:space-between;padding:0 8px}#papers button,#papers .scenes{font-size:clamp(11px,3.1vw,14px)}#papers .scenes svg{display:none}}
  @media(max-width:380px){#papers{height:auto;flex-wrap:wrap;justify-content:center;column-gap:12px;row-gap:0}#papers button,#papers .scenes{height:32px}}
  </style>
-</head>
+<style>
+ #v2Info h3{margin:18px 0 7px}#v2Info p{margin:0 0 9px;line-height:1.8}
+ @media(min-width:1001px) and (max-width:1280px){#papers{gap:13px;padding-left:10px}#papers button,#papers .scenes{font-size:14px}.tools{padding-right:12px}}
+ @media(max-width:700px){#papers{display:grid;grid-template-columns:repeat(3,1fr);height:78px;gap:0 6px;padding:0 9px}#papers button,#papers .scenes{font-size:14px;justify-content:center;text-align:center}#papers button[aria-pressed=true]:after{left:10%;width:80%}.top{height:auto}}
+ </style></head>
 <body>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 9l22 22M31 9 9 31"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="9" cy="31" r="6"/><circle cx="31" cy="31" r="6"/><path fill="currentColor" d="m20 13 7 7-7 7-7-7Z"/></svg>AeroTouch</div>
-<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="aerotouch">AeroTouch</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
+<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="aerotouch">AeroTouch</button><button data-paper="aerotouchv2">AeroTouchV2</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip" download title="下载 5 项任务、15 套 Gazebo 场景与使用说明"><span data-icon="download"></span>Gazebo 场景</a></nav>
 <div class="tools"><button id="help"><span data-icon="info"></span>数据说明</button></div>
 </div></header>
 <div id="pending" hidden><span data-icon="book"></span><h2>相关文献待添加</h2><p>添加文献和配套仿真后，可在这里查看各任务的结果矩阵。</p></div>
@@ -106,6 +111,16 @@
 <footer id="provenance"></footer>
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<section id="v2Info" hidden>
+<h3>AeroTouchV2 · 无力反馈的遥操作回放</h3>
+<p>五项任务沿用 AeroTouch 的工装、负载、种子和物理设置。E1、E2 只考核无接触轨迹。E3、E4、E5 各有三档负载。E4 始终无风，E5 在 E4 基础上加入从左向右的 6 m/s 侧风。9.5 m/s 迎风为独立的 L2 压力测试。每格四次，每次包括任务段和退出检查。</p>
+<h3>机器人如何调整动作</h3>
+<p>预录指令模拟操作者意图，基座平滑跟随，机械臂根据位姿和速度误差调整。部分静止节点按运动余量调整下一段速度。旋阀和换灯泡保留原旋转时序。换灯泡沿用仿真工装事件联锁，未确认断电、旧灯脱扣、入架、取灯或旋紧时取消后续操作。联锁退出按原规则不通过任务和精度。控制器不使用力反馈、关节力矩测量或外力估计。接触载荷仅供事后评分。</p>
+<p>擦板通过仿真粉笔几何投影生成延迟图像，按行检查残留。若可见且运动余量足够，局部增加 0.6 mm 推进，每行最多补擦一次。这是简化的视觉输入，未测试真人或实机相机。插装使用销尖运动误差修正入孔方向。</p>
+<h3>如何看结果</h3>
+<p>任务成功需完成任务并正常退出。接触旋阀使用原始阀轴角度，初始偏差和相对 360° 的峰值偏差均须小于 0.001 rad，约 0.057°。接触插装允许销与套筒轻触，同时要求预对准、入孔深度至少 90 mm、连续保持至少 1 s、退出超过 100 mm，无其他碰撞。仿真几何侵入上限 0.30 mm、离线接触合力峰值上限 5 N 为本次工程判据，未经实机安全标定。原零触碰评分另列，AeroTouch 同口径列也按相同规则复核。</p>
+<p>精度沿用原位置峰值 10 mm、姿态峰值 5° 和覆盖率检查。联合达标须同时通过任务和精度。用时差只比较两版都成功的同种子任务段，不含起降。倾角取任务段内 Gazebo 基座真值峰值，保护中断可能包含交接瞬态。CRASH 表示未按计划落地或持续失高，不能单凭这一标记判定发生了碰撞。每格仅四次，不能据此保证实机成功率。</p>
+</section>
 <section id="aeroInfo" hidden>
 <h3>AeroTouch · 空中多任务接触操作</h3>
 <p>这里展示新控制库在 PX4 SITL 与 Gazebo 中的实际闭环记录。换灯使用连续腕控制库，其余四项使用原控制库。控制器依据质心扰动估计与方向误差，计算短时制动余量，向全身控制的平动跟踪代价加入有界修正。插装统一按最窄孔半径 13 mm 估算孔口和销尖的侧向间隙，另留 0.4 mm。短时外推只计平移，验收使用各档实际孔径。工装真值只参与离线验收。</p>
