@@ -246,7 +246,7 @@ function navigate(changes={},push=true){
  const url=new URLSearchParams({paper,task,env,level,version})
  if(run)url.set('trial',run.id)
  history[push?'pushState':'replaceState'](null,'',prefix+url)
- document.title=tasks[task]+' · '+(isV2()?'AeroTouch V2.1 仿真':aero()?'AeroTouch 仿真':improved()?'WBC 改进':paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
+ document.title=tasks[task]+' · '+(isV2()?'AeroTouchV2 仿真':aero()?'AeroTouch 仿真':improved()?'WBC 改进':paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
  $('title').textContent=task==='write'&&toolMode()?'书写 windylab / 2027':tasks[task]
  if(task==='bulb'&&toolMode())$('title').textContent=run?.bulbSpin?'换灯泡 · 连续旋转':'换灯泡 · 历史分段旋转'
  if(task==='valve')$('title').textContent=toolMode()?'拧阀门 · 0° → 360°':'拧阀门 · 历史往返任务'
@@ -279,7 +279,7 @@ function navigate(changes={},push=true){
  if(run?.valveTarget===360){
   $('provenance').textContent='原始记录  '+run.id+'   ·   '+env+' '+envs[env]+(noContact(env)?' · 无接触轨迹':' · Gazebo 阀轴实测')
  }
- if(run?.aero)$('provenance').textContent=(run.v2?'AeroTouch V2.1 · ':'AeroTouch · ')+(run.env==='E5'?'E5 左侧风 6 m/s':run.windCase?'迎风 9.5 m/s · L2':'E1–E4 无风')+' · '+run.id+' · Gazebo 连杆与工装回放'
+ if(run?.aero)$('provenance').textContent=(run.v2?'AeroTouchV2 · ':'AeroTouch · ')+(run.env==='E5'?'E5 左侧风 6 m/s':run.windCase?'迎风 9.5 m/s · L2':'E1–E4 无风')+' · '+run.id+' · Gazebo 连杆与工装回放'
  if(run?.aligned)$('provenance').textContent=(improved()?'WBC 改进':'WBC 整定')+' · '+env+' · '+(env==='E5'?'左侧风 6 m/s':'夹爪随轮滚转')+' · '+run.id
  if(run?.station)$('provenance').textContent+='　·　工位近景采用 E4 的静态工装，仅供定位'
  if(task==='write'&&toolMode()&&level!=='free')$('provenance').textContent+=(run?'　·　':'')+levelName(level)+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m · 接触半径 '+db.levels[level].write.tip_radius_mm+' mm · 仿真设定'
@@ -324,7 +324,7 @@ function renderV2(p){
  const link=(parent,title,href)=>{const a=node('a',parent,title);a.href=href;return a}
  const open=p.querySelector('.v2trials')?.open
  p.replaceChildren()
- node('strong',p,'V2.1　当前格任务成功 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
+ node('strong',p,'AeroTouchV2　当前格任务成功 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
  node('div',p,label+'　任务成功 '+rate(sel)+'　·　同口径 AeroTouch '+rate(sel,'oldOk')+'　·　联合达标 '+rate(sel,'both'),'attotals')
  node('div',p,'全部工况　任务成功 '+rate(all)+'　·　同口径 AeroTouch '+rate(all,'oldOk')+'　·　联合达标 '+rate(all,'both'),'attotals')
  const safety=all.filter(x=>x.terminal==='CRASH').length

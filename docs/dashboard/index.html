@@ -10,9 +10,9 @@
 <script defer src="improved.js?v=63138a4637"></script>
 <script defer src="aerotouch.js?v=e5side1"></script>
 <script defer src="e5.js?v=e5side1"></script>
-<script defer src="v2.js?v=v21-0a9d3a266b"></script>
+<script defer src="v2.js?v=v2-6c6fdcf53a"></script>
 <script defer src="wbc-aligned.js?v=20261229-1"></script>
-<script defer src="replay.js?v=20261229-1"></script>
+<script defer src="replay.js?v=v2-6c6fdcf53a"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -113,7 +113,7 @@
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
 <section id="v2Info" hidden>
-<h3>AeroTouch V2.1 · 保留整机扰动观测的协同控制</h3>
+<h3>AeroTouchV2 · 保留整机扰动观测的协同控制</h3>
 <p>55 种组合，每种 4 个原版种子，共 220 次。E1、E2 只考核无接触轨迹。E3、E4、E5 各有三档负载，E4 无风。E5 在 E4 上增加从机器人左侧向右吹的 6 m/s 侧风，湍流强度 10%。</p>
 <h3>基座和机械臂如何协调</h3>
 <p>保留原版质心、姿态、关节三路扰动观测与保护。基座、手腕和末端共享进度，根据倾角、角速度、跟踪趋势、关节速度、电机指令和求解状态调速。任务层不使用末端六维力传感器，不单独估计接触力。仿真接触载荷用于离线评分。</p>
