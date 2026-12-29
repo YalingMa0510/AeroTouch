@@ -22,7 +22,7 @@ const tasks={write:'书写',wipe:'擦黑板',insert:'插装',valve:'拧阀门',b
 const envs={E1:'无接触，理想轨迹跟踪',E2:'无接触，加入滞后、噪声、关节摩擦',E3:'仅接触（考虑接触摩擦力），无附加滞后、噪声和关节摩擦',E4:'接触（含接触摩擦力），加入滞后、噪声、关节摩擦',E5:'E4 + 左侧轴流风机等效侧风，面向板从左向右，6 m/s'}
 const envShort={E1:envs.E1,E2:'无接触 · 有扰动',E3:'仅接触 · 含接触摩擦',E4:'接触 · 有扰动',E5:'左侧风 6 m/s'}
 const noContact=e=>e==='E1'||e==='E2'
-const versions={aerotouchv2:{v2:'E1–E4 无风 · E5 左侧风',v2wind:'迎风 9.5 m/s · L2'},aerotouch:{aerotouch:'E1–E4 无风 · E5 左侧风',aerowind:'迎风 9.5 m/s · L2'},'wbc-improved':{improved:'P3 组合方案 · 连续悬停验证'},wbc:{new:'本轮 · W2 重新整定'},flyinghand:{fixed:'固定参数 · 独立测试',adaptive:'分场景参数 · 独立测试'}}
+const versions={aerotouchv2:{v2:'E1–E4 无风 · E5 左侧风'},aerotouch:{aerotouch:'E1–E4 无风 · E5 左侧风',aerowind:'迎风 9.5 m/s · L2'},'wbc-improved':{improved:'P3 组合方案 · 连续悬停验证'},wbc:{new:'本轮 · W2 重新整定'},flyinghand:{fixed:'固定参数 · 独立测试',adaptive:'分场景参数 · 独立测试'}}
 const labels={start_motion:'开始运动',position_10mm:'位置首次超差',orientation_5deg:'姿态首次超差',operation:'操作',contact:'接触',entry:'入孔',collision:'碰撞',protection:'保护触发',truncated:'中断',rotor_clipping:'旋翼限幅',actuator_saturation:'执行器饱和',motor_clipping:'电机限幅',joint_speed:'关节超速',solver_error:'求解失败',invalid_control_tick:'控制无效',invalid_state:'状态无效',interface_speed:'接口超速',disabled:'停用'}
 const state={paper:'wbc',task:'insert',env:'E4',level:'L1',version:null}
 let db,run,series,video,generation=0,frame=0,charts=[],events=[],csv=[],opened='',elapsed=0
@@ -67,7 +67,7 @@ const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRou
 const improved=()=>state.paper==='wbc-improved'
 const isV2=()=>state.paper==='aerotouchv2'
 const aero=()=>state.paper==='aerotouch'||isV2()
-const isHeadwind=()=>['aerowind','v2wind'].includes(state.version)
+const isHeadwind=()=>['aerowind'].includes(state.version)
 const toolMode=()=>state.paper==='wbc'||improved()||aero()
 const conditions=()=>aero()&&isHeadwind()?['E4']:Object.keys(envs).filter(e=>aero()||e!=='E5')
 const free=e=>noContact(e)||(state.task==='write'&&!toolMode())
@@ -240,7 +240,7 @@ function navigate(changes={},push=true){
  const url=new URLSearchParams({paper,task,env,level,version})
  if(run)url.set('trial',run.id)
  history[push?'pushState':'replaceState'](null,'',prefix+url)
- document.title=tasks[task]+' · '+(isV2()?'AeroTouchV2 仿真':aero()?'AeroTouch 仿真':improved()?'WBC 改进':paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
+ document.title=tasks[task]+' · '+(isV2()?'AeroTouch V2.1 仿真':aero()?'AeroTouch 仿真':improved()?'WBC 改进':paper==='wbc'?'WBC 整定':'Flying Hand')+' · AeroTouch'
  $('title').textContent=task==='write'&&toolMode()?'书写 windylab / 2027':tasks[task]
  if(task==='bulb'&&toolMode())$('title').textContent=run?.bulbSpin?'换灯泡 · 连续旋转':'换灯泡 · 历史分段旋转'
  if(task==='valve')$('title').textContent=toolMode()?'拧阀门 · 0° → 360°':'拧阀门 · 历史往返任务'
@@ -273,7 +273,7 @@ function navigate(changes={},push=true){
  if(run?.valveTarget===360){
   $('provenance').textContent='原始记录  '+run.id+'   ·   '+env+' '+envs[env]+(noContact(env)?' · 无接触轨迹':' · Gazebo 阀轴实测')
  }
- if(run?.aero)$('provenance').textContent=(run.v2?'AeroTouchV2 · ':'AeroTouch · ')+(run.env==='E5'?'E5 左侧风 6 m/s':run.windCase?'迎风 9.5 m/s · L2':'E1–E4 无风')+' · '+run.id+' · Gazebo 连杆与工装回放'
+ if(run?.aero)$('provenance').textContent=(run.v2?'AeroTouch V2.1 · ':'AeroTouch · ')+(run.env==='E5'?'E5 左侧风 6 m/s':run.windCase?'迎风 9.5 m/s · L2':'E1–E4 无风')+' · '+run.id+' · Gazebo 连杆与工装回放'
  if(run?.station)$('provenance').textContent+='　·　工位近景采用 E4 的静态工装，仅供定位'
  if(task==='write'&&toolMode()&&level!=='free')$('provenance').textContent+=(run?'　·　':'')+levelName(level)+' · 笔尖刚度 '+db.levels[level].write.spring_stiffness_N_m+' N/m · 接触半径 '+db.levels[level].write.tip_radius_mm+' mm · 仿真设定'
  if(toolMode()&&run&&!noContact(env)&&['wipe','bulb'].includes(task))$('provenance').textContent+='　·　'+(task==='wipe'?'左下黑板 · windylab / 2027':'左上灯座')
@@ -308,23 +308,28 @@ function restore(){
 }
 function renderV2(p){
  const all=v2Runs, cell=rows().filter(r=>r.env===state.env&&r.task===state.task&&r.level===(free(state.env)?'free':state.level))
- const group=state.version==='v2wind'?'head':state.env
+ const group=state.env
  const sel=all.filter(r=>r.group===group)
- const label=group==='head'?'迎风 9.5 m/s · L2':group==='E5'?'E5 左侧风 6 m/s':group+' 无风'
+ const label=group==='E5'?'E5 左侧风 6 m/s':group+' 无风'
  const count=(xs,key)=>xs.filter(r=>key==='both'?r.complete&&r.accurate:r[key]).length
  const rate=(xs,key='complete')=>xs.length?count(xs,key)+'/'+xs.length+'（'+Number((100*count(xs,key)/xs.length).toFixed(1))+'%）':'待发布'
  const node=(el,parent,text,cls)=>{const x=document.createElement(el);if(cls)x.className=cls;if(text!=null)x.textContent=text;parent.append(x);return x}
  const link=(parent,title,href)=>{const a=node('a',parent,title);a.href=href;return a}
  const open=p.querySelector('.v2trials')?.open
  p.replaceChildren()
- node('strong',p,'当前格任务成功 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
+ node('strong',p,'V2.1　当前格任务成功 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
  node('div',p,label+'　任务成功 '+rate(sel)+'　·　同口径 AeroTouch '+rate(sel,'oldOk')+'　·　联合达标 '+rate(sel,'both'),'attotals')
+ node('div',p,'全部工况　任务成功 '+rate(all)+'　·　同口径 AeroTouch '+rate(all,'oldOk')+'　·　联合达标 '+rate(all,'both'),'attotals')
  const safety=all.filter(x=>x.terminal==='CRASH').length
  if(safety)node('div',p,'全组 '+all.length+' 次中有 '+safety+' 次非计划落地或失高（CRASH）。本轮仅为仿真验证。','atdesc')
- if(all.length<240)node('div',p,'分批发布中，已核验 '+all.length+'/240 次。分母仅含已发布记录。','atdesc')
+ if(all.length<220)node('div',p,'分批发布中，已核验 '+all.length+'/220 次。分母仅含已发布记录。','atdesc')
  if(run){
   const parts=[run.finished?'任务段用时 '+fmt(run.elapsed)+' s':'中断前记录 '+fmt(run.elapsed)+' s','基座倾角峰值 '+fmt(run.tilt)+'°']
   if(run.oldOk&&run.complete)parts.push('同种子用时 '+fmt(run.oldTime)+' → '+fmt(run.elapsed)+' s')
+  if(run.noVideo)parts.splice(0,2,'未进入有效任务段，计入失败')
+  if(run.handover&&!run.noVideo)parts.push('保护交回飞控，'+run.handover)
+  if(run.slowest!=null)parts.push('进度倍率 '+run.slowest.toFixed(2)+'–'+run.fastest.toFixed(2))
+  if(run.invalidWind)node('div',p,'同种子补跑。首次风速回读全为零（'+run.invalidWind+' 条），未计入 E5。','atdesc')
   if(run.wind)parts.push('满幅风速均值 '+run.wind.mean.toFixed(2)+' m/s')
   node('div',p,parts.join('　·　'),'atdesc')
   if(run.level!=='free'&&run.task==='insert')node('div',p,'允许销套轻触 '+(run.complete?'通过':'未通过')+'　·　原零触碰 '+(run.strict?'通过':'未通过')+'　·　同种子原版按轻触口径 '+(run.oldOk?'通过':'未通过'),'atdesc')
@@ -343,7 +348,7 @@ function renderV2(p){
   const xs=t==='all'?all:all.filter(r=>r.task===t),row=node('tr',body)
   for(const v of [tasks[t]||'合计',rate(xs),rate(xs,'oldOk'),rate(xs,'both'),xs.length-count(xs,'finished'),rate(xs,'strict')])node('td',row,v)
  }
- node('p',summary,'含 E1、E2 无接触跟踪，E3 至 E5 接触任务和独立迎风组。中断表示未正常完成全程。')
+ node('p',summary,'含 E1、E2 无接触跟踪，E3 至 E5 接触任务。中断表示未正常完成全程。')
  const d=node('details',p,null,'atcompare v2trials');d.open=!!open
  node('summary',d,'对照全部 '+all.length+' 次 · 点击种子查看回放')
  node('div',d,'全组任务成功 '+rate(all)+'　·　原零触碰口径 '+rate(all,'strict')+'　·　精度达标 '+rate(all,'accurate')+'　·　联合达标 '+rate(all,'both'),'attotals')
@@ -353,7 +358,7 @@ function renderV2(p){
  for(const r of all){
   const row=node('tr',b)
   if(run===r)row.setAttribute('aria-current','true')
-  node('td',row,(r.group==='head'?'迎风':r.env)+(r.level==='free'?'':'-'+r.level))
+  node('td',row,(r.env)+(r.level==='free'?'':'-'+r.level))
   node('td',row,tasks[r.task])
   link(node('td',row),r.seed,'?paper=aerotouchv2&trial='+r.id)
   for(const ok of [r.complete,r.strict,r.accurate,r.oldOk])node('td',row,ok?'通过':'未通过',ok?'':'bad')
@@ -875,7 +880,7 @@ async function init(){
   // Some W2 repeats have a different public id. Match the experiment, not the file name.
   const pair=paper==='wbc-improved'&&state.paper==='wbc'||paper==='wbc'&&improved()
   if(paper==='aerotouchv2'||paper==='aerotouch'&&isV2()){
-   const version=paper==='aerotouchv2'?(isHeadwind()?'v2wind':'v2'):(isHeadwind()?'aerowind':'aerotouch')
+   const version=paper==='aerotouchv2'?'v2':'aerotouch'
    const env=state.env,level=noContact(env)?'free':state.level
    const pair=db.runs.find(r=>group(r)===version&&r.env===env&&r.task===state.task&&r.level===level&&r.seed===run?.seed)
    navigate({paper,version,env,level,trial:pair?.id})
