@@ -115,7 +115,65 @@ function renderLoadGuide(){
 function button(parent,text,fn){
  const b=document.createElement('button');b.innerHTML=text;b.onclick=fn;parent.append(b);return b
 }
+const wipeScores={"ad26-aa-E3-wipe-L1-s988227":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L1-s982472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L1-s976346":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L1-s974214":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L2-s984966":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L2-s969472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L2-s989455":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L2-s987892":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L3-s971198":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L3-s973877":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L3-s972122":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E3-wipe-L3-s974411":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L2-s875279":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L2-s858403":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L3-s860553":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":9,"rework":9.719906},"ad26-aa-E4-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E4-wipe-L3-s879540":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":4,"rework":11.301459},"ad26-aa-E4-wipe-L3-s856895":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":6,"rework":6.079085},"ad26-aa-E5-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-gn-wipe-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-gn-wipe-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-gn-wipe-s875279":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-gn-wipe-s858403":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L3-s860553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-aa-E5-wipe-L3-s856895":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L1-s988227":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L1-s982472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L1-s976346":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L1-s974214":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L2-s984966":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L2-s969472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L2-s989455":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L2-s987892":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L3-s971198":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L3-s973877":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L3-s972122":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E3-wipe-L3-s974411":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L2-s875279":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L2-s858403":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L3-s860553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E4-wipe-L3-s856895":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L2-s850751":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"av2-E5-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L2-s875279":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"av2-E5-wipe-L2-s858403":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L3-s860553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"av2-E5-wipe-L3-s856895":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L1-s988227":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L1-s982472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L1-s976346":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L1-s974214":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L2-s984966":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L2-s969472":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L2-s989455":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L2-s987892":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L3-s971198":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L3-s973877":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L3-s972122":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E3-wipe-L3-s974411":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L2-s875279":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L2-s858403":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L3-s860553":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":9,"rework":8.737405},"ad26-ft-E4-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E4-wipe-L3-s856895":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":11,"rework":6.983046},"ad26-ft-E5-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L2-s875279":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L2-s858403":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"ad26-ft-E5-wipe-L3-s860553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L3-s853636":{"final":true,"first":false,"remaining":0,"exitOK":true,"miss":16,"rework":11.081351},"ad26-ft-E5-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"ad26-ft-E5-wipe-L3-s856895":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L1-s988227-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L1-s982472-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L1-s976346-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L1-s974214-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L2-s984966-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L2-s969472-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L2-s989455-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-control-Aero123-w2v2-e2-val-wipe-E2-L2-s987892-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-active-residual-Aero123-w2v2-e2-val-wipe-E2-L3-s971198-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-active-residual-Aero123-w2v2-e2-val-wipe-E2-L3-s973877-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-active-residual-Aero123-w2v2-e2-val-wipe-E2-L3-s972122-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-p3-active-residual-Aero123-w2v2-e2-val-wipe-E2-L3-s974411-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-Aero01-w2v2-fresh-board-val-wipe-E1-L1-s853173-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-Aero04-w2v2-fresh-board-val-wipe-E1-L1-s852704-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-Aero04-w2v2-fresh-board-val-wipe-E1-L1-s851485-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-Aero04-w2v2-fresh-board-val-wipe-E1-L1-s872947-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-Aero01-w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-Aero04-w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-Aero04-w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":false,"first":false,"remaining":0,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-Aero04-w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL3-Aero01-w2v2-fresh-board-val-wipe-E1-L3-s860553-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-Aero04-w2v2-fresh-board-val-wipe-E1-L3-s853636-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-Aero04-w2v2-fresh-board-val-wipe-E1-L3-s879540-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-Aero04-w2v2-fresh-board-val-wipe-E1-L3-s856895-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-AeroWind-w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-AeroW4-w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-AeroW4-w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-AeroW4-w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL1-E5-w2v2-fresh-board-val-wipe-E1-L1-s853173-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-E5-w2v2-fresh-board-val-wipe-E1-L1-s852704-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-E5-w2v2-fresh-board-val-wipe-E1-L1-s851485-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL1-E5-w2v2-fresh-board-val-wipe-E1-L1-s872947-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-E5-w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-E5-w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL2-E5-w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-at01-wipeL2-E5-w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-E5-w2v2-fresh-board-val-wipe-E1-L3-s860553-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-E5-w2v2-fresh-board-val-wipe-E1-L3-s853636-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-E5-w2v2-fresh-board-val-wipe-E1-L3-s879540-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-at01-wipeL3-E5-w2v2-fresh-board-val-wipe-E1-L3-s856895-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L1-s988227-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L1-s982472-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L1-s976346-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L1-s974214-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L2-s984966-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L2-s969472-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L2-s989455-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-control-freshR1-w2v2-e2-val-wipe-E2-L2-s987892-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshR1-w2v2-e2-val-wipe-E2-L3-s971198-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshR1-w2v2-e2-val-wipe-E2-L3-s973877-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshR1-w2v2-e2-val-wipe-E2-L3-s972122-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshR1-w2v2-e2-val-wipe-E2-L3-s974411-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2bo-wipeL2-freshE4R7-w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2bo-wipeL2-freshE4R7-w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2bo-wipeL2-freshE4R7-w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2bo-wipeL2-freshE4R7-w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL1-freshE4R7-w2v2-fresh-board-val-wipe-E1-L1-s853173-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL3-freshE4R7-w2v2-fresh-board-val-wipe-E1-L3-s860553-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL3-freshE4R7-w2v2-fresh-board-val-wipe-E1-L3-s853636-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL1-freshE4R7-w2v2-fresh-board-val-wipe-E1-L1-s852704-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL3-freshE4R7-w2v2-fresh-board-val-wipe-E1-L3-s879540-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL1-freshE4R7-w2v2-fresh-board-val-wipe-E1-L1-s851485-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL1-freshE4R7-w2v2-fresh-board-val-wipe-E1-L1-s872947-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-v2base-wipeL3-freshE4R7-w2v2-fresh-board-val-wipe-E1-L3-s856895-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L1-s853173-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshE4R1-w2v2-fresh-board-val-wipe-E1-L3-s860553-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshE4R1-w2v2-fresh-board-val-wipe-E1-L3-s853636-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L1-s852704-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshE4R1-w2v2-fresh-board-val-wipe-E1-L3-s879540-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L1-s851485-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-p3-active-freshE4R1-w2v2-fresh-board-val-wipe-E1-L1-s872947-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-p3-active-residual-freshE4R1-w2v2-fresh-board-val-wipe-E1-L3-s856895-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L1-s851485":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L2-s878553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L2-s875279":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-pro-E5-wipe-L2-s858403":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-pro-E5-wipe-L3-s860553":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L3-s853636":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L3-s879540":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-pro-E5-wipe-L3-s856895":{"final":false,"first":false,"remaining":10,"exitOK":true,"miss":10,"rework":0},"wbcc-align-w2-E5-wipe-L1-s853173":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-w2-E5-wipe-L1-s852704":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-w2-E5-wipe-L1-s851485":{"final":false,"first":false,"remaining":0,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L1-s872947":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-w2-E5-wipe-L2-s850751":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"wbcc-align-w2-E5-wipe-L2-s878553":{"final":false,"first":false,"remaining":11,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L2-s875279":{"final":false,"first":false,"remaining":23,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L2-s858403":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L3-s860553":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L3-s853636":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L3-s879540":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"wbcc-align-w2-E5-wipe-L3-s856895":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73201-adaptive":{"final":false,"first":false,"remaining":44,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73201-fixed":{"final":false,"first":false,"remaining":35,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73201-adaptive":{"final":false,"first":false,"remaining":56,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73201-fixed":{"final":false,"first":false,"remaining":64,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73201-adaptive":{"final":false,"first":false,"remaining":35,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73201-fixed":{"final":false,"first":false,"remaining":45,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73202-adaptive":{"final":false,"first":false,"remaining":53,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73202-fixed":{"final":false,"first":false,"remaining":59,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73202-fixed":{"final":false,"first":false,"remaining":41,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73202-adaptive":{"final":false,"first":false,"remaining":47,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73202-fixed":{"final":false,"first":false,"remaining":52,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73202-adaptive":{"final":false,"first":false,"remaining":56,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73203-fixed":{"final":false,"first":false,"remaining":53,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L1-s73203-adaptive":{"final":false,"first":false,"remaining":54,"exitOK":true,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73203-fixed":{"final":false,"first":false,"remaining":64,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L3-s73203-adaptive":{"final":false,"first":false,"remaining":58,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73203-fixed":{"final":false,"first":false,"remaining":58,"exitOK":false,"miss":null,"rework":null},"vpadCalW2-test-wipe-E1-L2-s73203-adaptive":{"final":false,"first":false,"remaining":56,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L2-s850751-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L1-s853173-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-fresh-board-val-wipe-E1-L3-s860553-wp":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L3-s853636-wp":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L2-s878553-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L1-s852704-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-fresh-board-val-wipe-E1-L3-s879540-wp":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L1-s851485-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-fresh-board-val-wipe-E1-L2-s875279-g202":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-fresh-board-val-wipe-E1-L2-s858403-g202":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-fresh-board-val-wipe-E1-L1-s872947-wp":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-fresh-board-val-wipe-E1-L3-s856895-wp":{"final":false,"first":false,"remaining":null,"exitOK":false,"miss":null,"rework":null},"w2v2-e2-val-wipe-E2-L1-s988227-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L1-s982472-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L1-s976346-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L1-s974214-smooth-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L2-s984966-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L2-s969472-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L2-s989455-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L2-s987892-contact-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L3-s971198-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L3-s973877-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L3-s972122-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0},"w2v2-e2-val-wipe-E2-L3-s974411-wp-clock1":{"final":true,"first":true,"remaining":0,"exitOK":true,"miss":0,"rework":0}}
+// The frozen score is preserved in originalOK. Only contact wiping has a new endpoint.
+const metricNames={final:'最终任务完成',first:'首遍擦净',accuracy:'位姿精度达标',joint:'联合达标',original:'原始判据通过'}
+const metricNotes={
+ final:'接触擦板允许补擦，须正常完成、通过退出检查且两排零残留。其他任务沿用原判据。',
+ first:'仅统计接触擦板。两排首次擦完均无残留，并通过最终验收。其他格不适用。',
+ accuracy:'按各试次原有的位姿误差、覆盖率和联锁检查统计。',
+ joint:'同一次试验须同时满足最终任务完成和位姿精度要求。',
+ original:'沿用各组发布时的任务判据。擦板还检查擦除顺序、运动方向和接触。'
+}
+function applyCompletion(){
+ const all=[...db.runs,...db.priorById.values(),...wipeRepeat]
+ const byID=new Map(all.map(r=>[r.id,r]))
+ for(const r of all){
+  if(r.originalOK===undefined)r.originalOK=r.complete
+  const x=wipeScores[r.id]
+  if(x){
+   r.finalClean=x.final;r.firstClean=x.first;r.missed=x.miss;r.actualExtra=x.rework
+  }
+  if(x||r.rerun)r.complete=r.finalClean
+  r.joint=!!(r.complete&&r.accurate)
+ }
+ for(const r of all){
+  if(r.task!=='wipe'||r.level==='free')continue
+  const ref=byID.get(r.previous||r.calm||r.baseline)
+  if(!ref||ref.seed!==r.seed||ref.task!==r.task||ref.level!==r.level)continue
+  if('oldOk' in r){r.oldOk=ref.complete;r.oldJoint=ref.joint}
+  if('oldSuccess' in r)r.oldSuccess=ref.complete
+ }
+}
+function metricHit(r,key){
+ switch(key){
+  case 'original':return r.originalOK
+  case 'first':return r.firstClean
+  case 'accuracy':return r.accurate
+  case 'joint':return r.joint
+  default:return r.complete
+ }
+}
+function matrixSummary(all,key){
+ const subset=key==='first'?all.filter(r=>r.firstClean!=null):all
+ const n=subset.length,hits=subset.filter(r=>metricHit(r,key)).length
+ $('matrixLabel').textContent=metricNames[key]+'次数 / 总次数'
+ $('matrixNote').textContent=metricNotes[key]
+ $('matrixTotal').textContent=n?hits+'/'+n+' · '+Number((100*hits/n).toFixed(2))+'%':'—'
+}
+function exportMatrix(){
+ const data=[['版本','工况','负载','任务','种子','最终任务完成','首遍擦净','精度达标','联合达标','原始任务判据','首遍残留数','补擦实际用时 s','试次编号']]
+ const flag=v=>v==null?'':Number(v)
+ for(const r of rows())data.push([state.version,r.env,r.level,tasks[r.task],r.seed,flag(r.complete),flag(r.firstClean),flag(r.accurate),flag(r.joint),flag(r.originalOK),r.missed??'',r.actualExtra??'',r.id])
+ const url=URL.createObjectURL(new Blob(['\ufeff'+data.map(line=>line.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a')
+ a.href=url;a.download=state.version+'-matrix.csv';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+
 function renderMatrix(){
+ const metric=$('matrixMetric').value
+ matrixSummary(rows(),metric)
  renderLoadGuide()
  const {task,env,level}=state,all=rows()
  const m=$('matrix')
@@ -133,14 +191,15 @@ function renderMatrix(){
    for(const [t,name] of Object.entries(tasks)){
     const available=t!=='write'||l==='free'||toolMode()
     const list=all.filter(r=>r.task===t&&r.env===e&&r.level===l)
-    const hits=list.filter(r=>r.complete).length
-    const b=button(m,list.length?hits+'/'+list.length:'—',()=>navigate({task:t,env:e,level:l}))
+    const relevant=metric!=='first'||(t==='wipe'&&l!=='free')
+    const hits=list.filter(r=>metricHit(r,metric)).length
+    const b=button(m,relevant&&list.length?hits+'/'+list.length:'—',()=>navigate({task:t,env:e,level:l}))
     b.dataset.cell=t+'-'+key
-    b.title=name+' · '+key+' '+(t==='write'&&l!=='free'&&available?db.levels[l].write.tool+' · ':'')+desc+' · '+(list.length?'任务成功 '+hits+' 次，共 '+list.length+' 次':available?'暂无记录':'书写未配置分档负载')
+    b.title=name+' · '+key+' '+(t==='write'&&l!=='free'&&available?db.levels[l].write.tool+' · ':'')+desc+' · '+(!relevant?'不适用':list.length?metricNames[metric]+' '+hits+' 次，共 '+list.length+' 次':available?'暂无记录':'书写未配置分档负载')
     b.disabled=!available
     b.setAttribute('aria-label',b.title)
     b.setAttribute('aria-pressed',available&&task===t&&env===e&&(l==='free'||level===l))
-    if(list.length)b.className=hits===list.length?'filled allPassed':hits?'filled':'filled noPass'
+    if(relevant&&list.length)b.className=hits===list.length?'filled allPassed':hits?'filled':'filled noPass'
    }
   }
  }
@@ -160,7 +219,7 @@ function renderOutcome(trial){
  note.hidden=true
  $('outcomes').hidden=!trial
  for(const [id,passed,yes,no] of [
-  ['status',trial?.complete,'任务成功','任务失败'],
+  ['status',trial?.complete,'最终完成','任务失败'],
   ['accuracy',trial?.accurate,'精度达标','精度不达标']
  ]){
   const badge=$(id)
@@ -187,14 +246,18 @@ function renderOutcome(trial){
   const status=ok=>ok?'通过':'未通过'
   line('插装验收','允许轻触 '+status(trial.complete)+'，零触碰 '+status(trial.strict)+'。最小间隙 '+fmt(trial.margin)+' mm，离线峰值力 '+fmt(trial.forcePeak)+' N。')
  }
- if(trial.wipeRound){
-  $('status').textContent=trial.complete?'原判据通过':'原判据未通过'
+ if(trial.finalClean!=null){
+  $('status').className=trial.originalOK?'ok':'fail'
+  $('status').textContent=trial.originalOK?'原判据通过':'原判据未通过'
   const clean=document.createElement('span')
   clean.className=trial.finalClean?'ok':'fail'
-  clean.textContent=trial.finalClean?'最终擦净':'未完成擦净'
+  clean.textContent=trial.finalClean?'最终擦净':'最终未通过'
   clean.id='wipeClean'
   $('outcomes').prepend(clean)
-  line('擦板过程',trial.wipeRound+' · 首遍上排剩 '+trial.upperMiss+' 个，下排剩 '+trial.lowerMiss+' 个。'+(trial.wipeOrder?'按序擦除。':'擦除顺序未通过。')+'补擦实际用时 '+fmt(trial.actualExtra)+' s。')
+  if(trial.wipeRound)line('擦板过程',trial.wipeRound+' · 首遍上排剩 '+trial.upperMiss+' 个，下排剩 '+trial.lowerMiss+' 个。'+(trial.wipeOrder?'按序擦除。':'擦除顺序未通过。')+'补擦实际用时 '+fmt(trial.actualExtra)+' s。')
+ }
+ if(!trial.wipeRound&&trial.firstClean!=null&&trial.complete){
+  line('擦板过程',(trial.firstClean?'首遍擦净':'首遍剩余 '+trial.missed+' 个标记')+(trial.actualExtra?'，补擦用时 '+fmt(trial.actualExtra)+' s':'')+'。'+(!trial.originalOK?'最终零残留，过程未通过原判据。':''))
  }
  if(trial.v2||trial.adaptive||trial.fast){
   if(trial.chalk)line('板面检查','末次残留 '+trial.chalk.join(' / ')+' 个标记，局部补擦 '+trial.retry+' 次。'+(trial.unseen?'图像过期或缺失 '+trial.unseen+' 次。':'')+(trial.inhibit?'运动余量不足，跳过补擦 '+trial.inhibit+' 次。':''))
@@ -340,9 +403,9 @@ function renderV2(p){
  const link=(parent,title,href)=>{const a=node('a',parent,title);a.href=href;return a}
  const open=p.querySelector('.v2trials')?.open
  p.replaceChildren()
- node('strong',p,'AeroTouchV2　当前格任务成功 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
- node('div',p,label+'　任务成功 '+rate(sel)+'　·　同口径 AeroTouch '+rate(sel,'oldOk')+'　·　联合达标 '+rate(sel,'both'),'attotals')
- node('div',p,'全部工况　任务成功 '+rate(all)+'　·　同口径 AeroTouch '+rate(all,'oldOk')+'　·　联合达标 '+rate(all,'both'),'attotals')
+ node('strong',p,'AeroTouchV2　当前格最终完成 '+rate(cell)+'　·　精度达标 '+count(cell,'accurate')+'/'+cell.length+'　·　联合达标 '+count(cell,'both')+'/'+cell.length)
+ node('div',p,label+'　最终完成 '+rate(sel)+'　·　同口径 AeroTouch '+rate(sel,'oldOk')+'　·　联合达标 '+rate(sel,'both'),'attotals')
+ node('div',p,'全部工况　最终完成 '+rate(all)+'　·　同口径 AeroTouch '+rate(all,'oldOk')+'　·　联合达标 '+rate(all,'both'),'attotals')
  const safety=all.filter(x=>x.terminal==='CRASH').length
  if(safety)node('div',p,'全组 '+all.length+' 次中有 '+safety+' 次非计划落地或失高（CRASH）。本轮仅为仿真验证。','atdesc')
  if(all.length<220)node('div',p,'分批发布中，已核验 '+all.length+'/220 次。分母仅含已发布记录。','atdesc')
@@ -359,13 +422,13 @@ function renderV2(p){
  }
  const bar=node('div',p,null,'atbar')
  if(run)link(bar,'对照 AeroTouch · 同种子','?'+new URLSearchParams({paper:'aerotouch',trial:run.previous}))
- link(bar,'逐次结果 CSV','../aerotouch-v2.csv')
+ link(bar,'原评分逐次 CSV','../aerotouch-v2.csv')
  link(bar,'工况汇总 CSV','../aerotouch-v2-summary.csv')
  node('button',bar,'方法与评分说明').onclick=()=>$('info').showModal()
  const summary=node('details',p,null,'atcompare')
  node('summary',summary,'按任务查看成功率和中断次数')
  const grid=node('table',node('div',summary,null,'scroll')),cols=node('tr',node('thead',grid))
- for(const h of ['全部工况','任务成功','原版同口径','联合达标','中断','原判据通过'])node('th',cols,h)
+ for(const h of ['全部工况','最终完成','原版同口径','联合达标','中断','原判据通过'])node('th',cols,h)
  const body=node('tbody',grid)
  for(const t of [...Object.keys(tasks),'all']){
   const xs=t==='all'?all:all.filter(r=>r.task===t),row=node('tr',body)
@@ -374,7 +437,7 @@ function renderV2(p){
  node('p',summary,'含 E1、E2 无接触跟踪，E3 至 E5 接触任务。中断表示未正常完成全程。')
  const d=node('details',p,null,'atcompare v2trials');d.open=!!open
  node('summary',d,'对照全部 '+all.length+' 次 · 点击种子查看回放')
- node('div',d,'全组任务成功 '+rate(all)+'　·　原零触碰口径 '+rate(all,'strict')+'　·　精度达标 '+rate(all,'accurate')+'　·　联合达标 '+rate(all,'both'),'attotals')
+ node('div',d,'全组最终完成 '+rate(all)+'　·　原零触碰口径 '+rate(all,'strict')+'　·　精度达标 '+rate(all,'accurate')+'　·　联合达标 '+rate(all,'both'),'attotals')
  const w=node('div',d,null,'scroll'),table=node('table',w),tr=node('tr',node('thead',table))
  for(const h of ['工况','任务','种子','任务','原判据','精度','原版同口径','位置 mm','姿态 °','倾角 °','用时 s'])node('th',tr,h)
  const b=node('tbody',table)
@@ -409,7 +472,7 @@ function wipeComparison(p,el,link,ratio,table){
   const row=el(card,'div',null,'wipeRow')
   if(run.wipeRound===name)row.setAttribute('aria-current','true')
   el(row,'b',name)
-  for(const [label,key] of [['最终擦净','finalClean'],['首遍擦净','firstClean'],['按序擦除','wipeOrder'],['原判据通过','complete'],['精度达标','accurate']])el(row,'span',label+' '+ratio(xs,key))
+  for(const [label,key] of [['最终擦净','finalClean'],['首遍擦净','firstClean'],['按序擦除','wipeOrder'],['原判据通过','originalOK'],['精度达标','accurate']])el(row,'span',label+' '+ratio(xs,key))
  }
  el(card,'div','种子 '+seed+' · 上排扫过标记时，擦面中心与板面的最大法向距离为 '+fmt(run.upperGap)+' mm。工装仅在距离小于 2 mm 且满足接触条件时登记擦除。','atdesc')
  el(card,'div','复跑沿用原控制器、工装和评分器。矩阵与全局统计仅含原试次。补擦可清除残留，原判据仍检查擦除顺序与方向。','atdesc')
@@ -418,7 +481,7 @@ function wipeComparison(p,el,link,ratio,table){
   const tr=el(body,'tr')
   if(r===run)tr.setAttribute('aria-current','true')
   link(el(tr,'td'),r.seed,'?paper=aerotouchadaptive&trial='+r.id)
-  for(const v of [r.wipeRound,r.upperMiss+r.lowerMiss,r.residual,r.wipeOrder?'是':'否',fmt(r.actualExtra),r.complete?'通过':'未通过',fmt(r.peak),fmt(r.deg)])el(tr,'td',v)
+  for(const v of [r.wipeRound,r.upperMiss+r.lowerMiss,r.residual,r.wipeOrder?'是':'否',fmt(r.actualExtra),r.originalOK?'通过':'未通过',fmt(r.peak),fmt(r.deg)])el(tr,'td',v)
  }
  card.append(body.closest('details'))
  p.prepend(card)
@@ -440,9 +503,10 @@ function renderAdaptive(p){
  const link=(p,title,url)=>{const a=el(p,'a',title);a.href=url;return a}
  const opened=new Set([...p.querySelectorAll('details[open]')].map(d=>d.id))
  p.replaceChildren()
- el(p,'strong','AeroTouchAdaptive　'+(run?.wipeRound?'主矩阵 · ':'')+state.env+' · '+(free(state.env)?'无接触':state.level)+' · '+tasks[state.task]+'　任务成功 '+ratio(cell,'complete')+'　精度达标 '+ratio(cell,'accurate')+'　联合达标 '+ratio(cell))
+ el(p,'strong','AeroTouchAdaptive　'+(run?.wipeRound?'主矩阵 · ':'')+state.env+' · '+(free(state.env)?'无接触':state.level)+' · '+tasks[state.task]+'　最终完成 '+ratio(cell,'complete')+'　精度达标 '+ratio(cell,'accurate')+'　联合达标 '+ratio(cell))
  const fresh=all.filter(r=>!r.tuning)
- el(p,'div','任务成功　V2 → 自适应　｜　新增试次　'+ratio(fresh,'oldOk')+' → '+ratio(fresh,'complete')+'　　全部　'+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　　有追加动作　'+ratio(all,'adjustments'),'attotals')
+ el(p,'div','最终完成　V2 → 自适应　｜　新增试次　'+ratio(fresh,'oldOk')+' → '+ratio(fresh,'complete')+'　　全部　'+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　　有追加动作　'+ratio(all,'adjustments'),'attotals')
+ el(p,'div',state.env+' 最终完成 '+ratio(same,'complete')+'　｜　全矩阵　最终完成 '+ratio(all,'complete')+'　精度达标 '+ratio(all,'accurate')+'　联合达标 '+ratio(all)+'　原判据通过 '+ratio(all,'originalOK'),'attotals')
  el(p,'div','联合达标　V2 → 自适应　｜　'+state.env+'　'+both(same)+'　　新增试次　'+both(fresh)+'　　全部　'+both(all),'attotals')
  el(p,'div','人类遥操作回放 · 预录意图配合在线修正，未接入实时操作者。'+(run?.tuning?'当前为 E5-L2 整定样本。':'')+'同次纠偏、补擦或等待确认均计入用时。','atdesc')
  if(run){
@@ -460,8 +524,8 @@ function renderAdaptive(p){
  const bar=el(p,'div',null,'atbar')
  if(run)link(bar,'同种子 AeroTouchV2','?paper=aerotouchv2&trial='+run.previous)
  if(!run?.wipeRound)link(bar,'E4-L3 擦板复跑','?paper=aerotouchadaptive&trial='+wipeRepeat[0].id)
- link(bar,'逐次结果 CSV','../aerotouch-adaptive.csv')
- link(bar,'分组汇总 CSV','../aerotouch-adaptive-summary.csv')
+ link(bar,'原评分逐次 CSV','../aerotouch-adaptive.csv')
+ link(bar,'原评分汇总 CSV','../aerotouch-adaptive-summary.csv')
  el(bar,'button','方法与评分说明').onclick=()=>$('info').showModal()
  const table=(title,id,headers)=>{
   const d=el(p,'details',null,'atcompare')
@@ -473,7 +537,7 @@ function renderAdaptive(p){
  if(run?.wipeRound)wipeComparison(p,el,link,ratio,table)
  const interrupted=xs=>xs.length-count(xs,'finished')
  const crash=all.filter(r=>r.terminal==='CRASH').length
- const groups=table('按工况和任务查看　·　'+interrupted(all)+' 次中断，含 '+crash+' 次非计划落地或失高','adaptiveGroups',['范围','任务成功','精度达标','V2 联合','自适应联合','追加动作试次','中断'])
+ const groups=table('按工况和任务查看　·　'+interrupted(all)+' 次中断，含 '+crash+' 次非计划落地或失高','adaptiveGroups',['范围','最终完成','精度达标','V2 联合','自适应联合','追加动作试次','中断'])
  const line=(label,xs)=>{
   const row=el(groups,'tr')
   for(const v of [label,ratio(xs,'complete'),ratio(xs,'accurate'),ratio(xs,'oldJoint'),ratio(xs),count(xs,'adjustments'),interrupted(xs)])el(row,'td',v)
@@ -513,8 +577,8 @@ function renderFast(p){
  const link=(p,title,url)=>{const a=el(p,'a',title);a.href=url;return a}
  const opened=new Set([...p.querySelectorAll('details[open]')].map(d=>d.id))
  p.replaceChildren()
- el(p,'strong','AeroTouchFast　'+state.env+' · '+(level==='free'?'无接触':level)+' · '+tasks[state.task]+'　任务成功 '+rate(cell,'complete')+'　精度达标 '+rate(cell,'accurate')+'　联合达标 '+rate(cell,'joint'))
- el(p,'div','Adaptive → Fast　全部试次　任务成功 '+pair(all,'oldOk','complete')+'　精度达标 '+pair(all,'oldAcc','accurate')+'　联合达标 '+pair(all,'oldJoint','joint'),'attotals')
+ el(p,'strong','AeroTouchFast　'+state.env+' · '+(level==='free'?'无接触':level)+' · '+tasks[state.task]+'　最终完成 '+rate(cell,'complete')+'　精度达标 '+rate(cell,'accurate')+'　联合达标 '+rate(cell,'joint'))
+ el(p,'div','Adaptive → Fast　全部试次　最终完成 '+pair(all,'oldOk','complete')+'　精度达标 '+pair(all,'oldAcc','accurate')+'　联合达标 '+pair(all,'oldJoint','joint'),'attotals')
  const crashes=all.filter(r=>r.terminal==='CRASH')
  if(crashes.length)el(p,'div','飞行异常中断 '+crashes.length+' 次，均计入失败。完整配对中基座总行程减少 8.85%，关节总转角增加 20.83%，操作用时基本不变。','atdesc bad')
  const motion=(xs,title)=>{
@@ -538,8 +602,8 @@ function renderFast(p){
  el(p,'div','预录遥操作路径回放，按机械臂余量调整基座轨迹。此次未测试真人在线反应速度。','atdesc')
  const bar=el(p,'div',null,'atbar')
  if(run)link(bar,'同种子 AeroTouchAdaptive','?paper=aerotouchadaptive&trial='+run.previous)
- link(bar,'逐次结果 CSV','../aerotouch-fast.csv')
- link(bar,'分组汇总 CSV','../aerotouch-fast-summary.csv')
+ link(bar,'原评分逐次 CSV','../aerotouch-fast.csv')
+ link(bar,'原评分汇总 CSV','../aerotouch-fast-summary.csv')
  el(bar,'button','方法与评分说明').onclick=()=>$('info').showModal()
  const table=(title,id,headers)=>{
   const d=el(p,'details',null,'atcompare')
@@ -548,7 +612,7 @@ function renderFast(p){
   for(const h of headers)el(tr,'th',h)
   return el(grid,'tbody')
  }
- const groups=table('按工况、负载和任务对照　·　中断 '+(all.length-n(all,'finished'))+' 次','fastGroups',['范围','任务成功','精度达标','联合达标','基座 m','关节 rad','操作 s','运动配对数'])
+ const groups=table('按工况、负载和任务对照　·　中断 '+(all.length-n(all,'finished'))+' 次','fastGroups',['范围','最终完成','精度达标','联合达标','基座 m','关节 rad','操作 s','运动配对数'])
  const line=(label,xs)=>{
   if(!xs.length)return
   const row=el(groups,'tr'),m=xs.filter(r=>r.baseM!=null)
@@ -571,7 +635,7 @@ function renderFast(p){
   link(el(tr,'td'),r.seed,'?paper=aerotouchfast&trial='+r.id)
   for(const k of ['oldJoint','joint','complete','accurate'])el(tr,'td',r[k]?'通过':'未通过',r[k]?'':'bad')
   for(const x of [r.peak,r.deg,r.baseM,r.armRad,r.opS])el(tr,'td',x==null?'—':fmt(x))
-  el(tr,'td',r.reason||(!r.accurate?'精度未达标':'通过'))
+  el(tr,'td',r.complete&&!r.originalOK?'最终擦净，原判据未通过':r.reason||(!r.accurate?'精度未达标':'通过'))
  }
 }
 
@@ -590,11 +654,11 @@ function renderProgress(){
   const current=all.filter(r=>r.env===state.env)
   const h=current.filter(r=>r.complete).length
   const overall=count(r=>r.complete),wind=isHeadwind()
-  head.textContent='当前格任务成功 '+hits+'/'+cell.length+'（'+pct(hits,cell.length)+'）'
+  head.textContent='当前格最终完成 '+hits+'/'+cell.length+'（'+pct(hits,cell.length)+'）'
   const totals=document.createElement('div')
   totals.className='attotals'
-  totals.textContent=(side?'E5 左侧风 6 m/s':wind?'迎风 L2':'无风 E1–E4')+'　任务成功 '+overall+'/'+n+'（'+pct(overall,n)+'）　精度达标 '+count(r=>r.accurate)+'/'+n+'　联合达标 '+count(r=>r.accurate&&r.complete)+'/'+n
-  const envLine=wind||side?'':'　'+state.env+' 任务成功 '+h+'/'+current.length+'（'+pct(h,current.length)+'）'
+  totals.textContent=(side?'E5 左侧风 6 m/s':wind?'迎风 L2':'无风 E1–E4')+'　最终完成 '+overall+'/'+n+'（'+pct(overall,n)+'）　精度达标 '+count(r=>r.accurate)+'/'+n+'　联合达标 '+count(r=>r.accurate&&r.complete)+'/'+n
+  const envLine=wind||side?'':'　'+state.env+' 最终完成 '+h+'/'+current.length+'（'+pct(h,current.length)+'）'
   const line=document.createElement('div')
   line.className='atdesc'
   line.textContent=run?.wind?'插件回读均速 '+run.wind.mean.toFixed(2)+' m/s · 峰值 '+run.wind.peak.toFixed(2)+' m/s · 平均风载 '+run.wind.mean_load.toFixed(2)+' N · 满幅 '+run.wind.duration.toFixed(1)+' s':isHeadwind()?'风扰试次未获得完整操作窗口，详见记录。':'同种子对照'
@@ -686,7 +750,7 @@ function renderProgress(){
  const ratio=(list,predicate)=>list.filter(predicate).length+'/'+list.length
  const success=r=>r.complete, joint=r=>r.complete&&r.accurate
  const title=document.createElement('strong')
- title.textContent=state.env+(state.env==='E5'?' 左侧风 6 m/s':'')+'　任务成功 '+ratio(group,success)+'　精度达标 '+ratio(group,r=>r.accurate)+'　联合达标 '+ratio(group,joint)
+ title.textContent=state.env+(state.env==='E5'?' 左侧风 6 m/s':'')+'　最终完成 '+ratio(group,success)+'　精度达标 '+ratio(group,r=>r.accurate)+'　联合达标 '+ratio(group,joint)
  p.replaceChildren(title)
  const totals=document.createElement('div')
  totals.className='attotals'
@@ -730,7 +794,7 @@ function renderProgress(){
  link((improved()?'WBC 改进':'WBC 整定')+' · 对齐版 220 次 CSV','../wbc-'+(improved()?'pro':'w2')+'-aligned.csv',true)
  const details=document.createElement('details')
  details.open=!!wasOpen
- details.innerHTML='<summary>各任务验证计数</summary><div class="scroll"><table><thead><tr><th>任务</th><th>工况</th><th>负载</th><th>已验证</th><th>任务成功</th><th>精度达标</th></tr></thead><tbody></tbody></table></div>'
+ details.innerHTML='<summary>各任务验证计数</summary><div class="scroll"><table><thead><tr><th>任务</th><th>工况</th><th>负载</th><th>已验证</th><th>最终完成</th><th>精度达标</th></tr></thead><tbody></tbody></table></div>'
  for(const e of conditions())for(const k of Object.keys(tasks))for(const l of (noContact(e)?['free']:Object.keys(db.levels))){
   const list=rows().filter(r=>r.task===k&&r.level===l&&r.env===e)
   const row=details.querySelector('tbody').insertRow()
@@ -745,13 +809,13 @@ function renderProgress(){
 function renderTable(){
  const data=rows().filter(r=>r.task===state.task).sort(trialOrder)
  const stats=$('stats');stats.replaceChildren()
- csv=[['轮次或策略','任务','工况','负载','试次','任务成功','精度达标','位置最小 mm','位置平均 mm','位置最大 mm','姿态最小 °','姿态平均 °','姿态最大 °','试次编号']]
+ csv=[['轮次或策略','任务','工况','负载','试次','最终完成','首遍擦净','精度达标','联合达标','原始判据','位置最小 mm','位置平均 mm','位置最大 mm','姿态最小 °','姿态平均 °','姿态最大 °','试次编号']]
  function add(list,e,l,individual=false){
   const line=document.createElement('tr'),key=e+l
   const active=e===state.env&&l===(free(e)?'free':state.level)
   line.className=individual?('sample'+(list[0]===run?' selected':'')):('group'+(active?' current':''))
   const n=list.length
-  const counts=['complete','accurate'].map(k=>n?list.filter(r=>r[k]).length:'—')
+  const counts=['complete','firstClean','accurate','joint','originalOK'].map(k=>n&&list.every(r=>r[k]!=null)?list.filter(r=>r[k]).length:'—')
   const values=[0,1].flatMap(i=>{
    const meta=list.map(r=>r.stats[i]).filter(Boolean)
    if(!meta.length)return ['—','—','—']
@@ -774,7 +838,7 @@ function renderTable(){
   if(!individual&&opened===key)for(const r of list)add([r],e,l,true)
  }
  for(const e of conditions())for(const l of levels(e))add(data.filter(r=>r.env===e&&r.level===l),e,l)
- $('note').textContent=toolMode()&&noContact(state.env)?state.env+' 以完整走完轨迹计为成功。全程及操作段覆盖率均 ≥ 99.9%、位置峰值 ≤ 10 mm、姿态峰值 ≤ 5° 计为精度达标。':state.task==='write'&&toolMode()?'书写按笔型分档。任务成功按 19 笔的接触、覆盖、抬笔和偏离情况判定。整定不计入统计。':'按工况和负载分组，成功与达标分别计次。平均值按有效采样点计算。点击试次数查看明细，— 表示暂无数据。'
+ $('note').textContent=toolMode()&&noContact(state.env)?state.env+' 以完整走完轨迹计为成功。全程及操作段覆盖率均 ≥ 99.9%、位置峰值 ≤ 10 mm、姿态峰值 ≤ 5° 计为精度达标。':state.task==='write'&&toolMode()?'书写按笔型分档。最终完成按 19 笔的接触、覆盖、抬笔和偏离情况判定。整定不计入统计。':'按工况和负载分组，成功与达标分别计次。平均值按有效采样点计算。点击试次数查看明细，— 表示暂无数据。'
 }
 function download(){
  const url=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
@@ -1035,6 +1099,7 @@ async function init(){
   live.message=ideal.message+'　'+e2.message+'　'+e3.message+'　E4 '+live.message
   if(JSON.stringify(db.live)===JSON.stringify(live))return
   db.live=live;db.runs=db.runs.filter(r=>r.source!=='new').concat(live.runs)
+  applyCompletion()
   if(state.version==='new'){
    const updated=live.runs.find(r=>r.id===run?.id)
    if(updated&&!updated.noVideo&&JSON.stringify(updated)===JSON.stringify(run)){
@@ -1048,6 +1113,8 @@ async function init(){
   }
  }
  await refresh()
+ $('matrixMetric').onchange=renderMatrix
+ $('matrixDownload').onclick=exportMatrix
  for(const b of $('papers').querySelectorAll('button'))b.onclick=()=>{
   const paper=b.dataset.paper
   if(paper===state.paper)return

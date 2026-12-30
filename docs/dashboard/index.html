@@ -15,7 +15,7 @@
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
 <script defer src="fast.js?v=ft-d8c2e3869a81"></script>
 <script defer src="e5-field.js?v=ft-d8c2e3869a81"></script>
-<script defer src="replay.js?v=rr-1c2b93a838f0"></script>
+<script defer src="replay.js?v=mc-e5f87ed467a0"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -66,6 +66,15 @@
 .wipeRow[aria-current]{background:white;border-color:var(--teal)}
 #outcomes{flex-wrap:wrap}
 @media(max-width:630px){.wipeRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}.wipeRow b{grid-column:1/-1}}
+</style><style>
+.matrixbox .metricControl,.matrixbox .metricTotal,.matrixbox .metricLinks{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.metricControl label{white-space:nowrap;color:#41596b}
+#matrixMetric{height:34px;color:#005f59;font-weight:650;flex:1;font-size:13px}
+.matrixbox .metricTotal{margin:10px 0 13px;color:#475d6e}
+#matrixTotal{color:#005f59;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.metricLinks{flex-wrap:wrap;margin-top:8px}
+.metricLinks a,.metricLinks button{color:#006862;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:650}
+@media(max-width:980px){.matrixbox:not(.open) .metricControl,.matrixbox:not(.open) .metricTotal,.matrixbox:not(.open) .metricLinks{display:none}.metricControl{margin-top:6px}}
 </style></head>
 <body>
 <header><div class="top">
@@ -77,9 +86,23 @@
 <div id="workspace" class="layout" hidden>
 <aside>
 <div class="sidegroup"><h2>操作任务</h2><nav id="tasks" aria-label="操作任务"></nav></div>
-<section class="matrixbox"><h2><button aria-expanded="false" id="showMatrix"><span data-icon="grid"></span>仿真结果矩阵</button></h2><div id="matrix"></div>
-<div class="key"><i></i>任务成功次数 / 总次数</div>
-<p>点击格子查看回放。— 表示暂无数据或不适用。</p>
+<section class="matrixbox"><h2><button aria-expanded="false" id="showMatrix"><span data-icon="grid"></span>仿真结果矩阵</button></h2>
+<div class="metricControl">
+<label for="matrixMetric">评价指标</label>
+<select id="matrixMetric" autocomplete="off">
+<option value="final" selected>最终任务完成率</option>
+<option value="first">首遍擦净率</option>
+<option value="accuracy">位姿精度达标率</option>
+<option value="joint">联合达标率</option>
+<option value="original">原始判据通过率</option>
+</select>
+</div>
+<div class="metricTotal"><span>当前矩阵</span><output id="matrixTotal" aria-live="polite"></output></div>
+<div id="matrix"></div>
+<div class="key"><i></i><span id="matrixLabel"></span></div>
+<p id="matrixNote"></p>
+<p>点击格子查看回放。— 表示暂无数据或不适用。切换指标只改变矩阵，复跑单列。</p>
+<div class="metricLinks"><button id="matrixDownload">导出矩阵明细 CSV</button><a href="../wipe-completion.csv">擦板复核表</a></div>
 <div class="matrixGuide">
   <h3>工况说明</h3>
   <dl>
@@ -132,11 +155,13 @@
 </div>
 <section class="tablebox">
 <div class="tablehead"><h2><span data-icon="table"></span>误差统计</h2><button id="download"><span data-icon="download"></span>导出 CSV</button></div>
-<div class="scroll"><table><thead><tr><th rowspan="2">工况</th><th rowspan="2">负载</th><th rowspan="2">试次</th><th rowspan="2">任务成功</th><th rowspan="2">精度达标</th><th colspan="3">位置误差 (mm)</th><th colspan="3">姿态误差 (°)</th></tr><tr><th>最小</th><th>平均</th><th>最大</th><th>最小</th><th>平均</th><th>最大</th></tr></thead><tbody id="stats"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th rowspan="2">工况</th><th rowspan="2">负载</th><th rowspan="2">试次</th><th rowspan="2">最终完成</th><th rowspan="2">首遍擦净</th><th rowspan="2">精度达标</th><th rowspan="2">联合达标</th><th rowspan="2">原始判据</th><th colspan="3">位置误差 (mm)</th><th colspan="3">姿态误差 (°)</th></tr><tr><th>最小</th><th>平均</th><th>最大</th><th>最小</th><th>平均</th><th>最大</th></tr></thead><tbody id="stats"></tbody></table></div>
 <p id="note"></p></section>
 <footer id="provenance"></footer>
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<p><b>矩阵口径</b>　默认显示最终任务完成率。接触擦板可在同次任务中补擦，须正常完成、退出通过且最终两排清零。首遍擦净还要求两排在各自行程首次结束时都已清零。其他任务沿用各版原判据。联合达标要求最终完成与精度同时通过。中断保留在分母内。复跑不并入原组。选择“原始判据通过率”可复查历史结果。</p>
+<p>“导出矩阵明细 CSV”包含当前版本的五项指标，1 表示通过，0 表示未通过，空白表示不适用或无记录。擦板复核表的 miss 为首遍残留数，rework 为实测补擦秒数，original 为原任务判定。各版原评分文件保留原值。</p>
 <section id="fastInfo" hidden>
 <h3>AeroTouchFast · 机械臂与基座的运动分配</h3>
 <p>使用预录操作路径和实时机器人状态。在擦拭、书写、对准、取放和旋阀的指定动作中，规划器根据当前机械臂雅可比、关节位置和速度、制动余量及飞行状态，选择可承担的相对位移，平滑调整基座参考。保留 Adaptive 的末端目标、全身控制、调速和保护。Fast 是版本名，本轮没有直接缩短动作时长，未测试真人在线反应速度。</p>
@@ -145,7 +170,7 @@
 <p>与 Adaptive 相比，联合达标多 1 次，任务成功少 4 次。Fast 有 4 次飞行异常中断，包括<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E4-insert-L3-s854315">插装持续大倾角</a>、<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-wipe-L2-s858403">擦板非计划落地</a>和下述两次旋阀异常。另有 3 次擦板最终擦净，擦除顺序未通过。</p>
 <h3>怎样比较两版</h3>
 <p>Gazebo 与 PX4 软件在环仿真。按任务、工况、负载和种子配对。E1、E2 为无接触跟踪，E3 至 E5 各有 L1、L2、L3 三档接触负载。E5 在 E4 上叠加 6 m/s 左侧风和 10% 湍流。每格 4 次，Fast 共新跑 220 次。对照采用已发布的 Adaptive，其中 E5-L2 含原整定样本。</p>
-<p>任务成功沿用原工装和流程判据。无接触时检查轨迹流程。接触插装允许轻触，另列零触碰结果。擦板还检查擦除顺序。精度要求各评分窗原始数据覆盖率至少 99.9%，位置峰值不超过 10 mm、姿态峰值不超过 5°，且无阻塞。任务与精度均通过才算联合达标。各项比例均保留失败试次。</p>
+<p>Fast 最终完成 216/220，联合达标 208/220。按原判据完成 213/220，联合达标 205/220。无接触时检查轨迹流程。接触插装允许轻触，另列零触碰结果。擦板的原判据还检查擦除顺序。精度要求各评分窗原始数据覆盖率至少 99.9%，位置峰值不超过 10 mm、姿态峰值不超过 5°，且无阻塞。任务与精度均通过才算联合达标。各项比例均保留失败试次。</p>
 <h3>为什么转到 360° 仍可能失败</h3>
 <p><a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L3-s854928">E5-L3 旋阀，种子 854928</a> 在 39.26 s 位置超差，42.68 s 出现 75.14 N 交互力峰值，44.20 s 连续求解失败达到 10 拍。阀角虽已到 360°，但飞行失高，任务中断。偏差在保护触发前已经扩大。<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L1-s854316">E5-L1 轻载旋阀</a>也出现失高，交互力峰值仅 2.50 N。仅用重载冲击无法解释所有中断，根因仍需独立验证。</p>
 <h3>怎样读运动指标</h3>
@@ -156,15 +181,15 @@
 <p><a href="?paper=aerotouchadaptive&amp;trial=ad26-rr-E4-wipe-L3-s860553">E4-L3 擦板复跑</a>单列四个原种子的第二次仿真。最终擦净要求任务正常完成、退出检查通过、两排均零残留。首遍擦净还要求各行首次结束时无残留。按序擦除检查上排正序与下排逆序，原任务判据还检查行程方向和有效接触。补擦用时从行末到补擦返回，按执行时标计算。原矩阵和 V2 配对不变。</p>
 <p>人类遥操作场景使用预录的操作意图，系统按可见状态调速，必要时可重对准、补擦或等候工装确认。记录中的操作修正由共享控制逻辑触发。真人可能主动停下或重新尝试，本轮未测量真人接管效果。每次启动单独计数。</p>
 <h3>这次对比发现了什么</h3>
-<p>新增 200 次中，任务成功由 194 次增至 197 次，联合达标由 185 次变为 184 次。E5-L2 的 20 个配对整定样本贡献了 5 次净增益。全矩阵的联合达标数从 200 增至 204，不能据此认定跨工况精度改善。</p>
-<p>三个组合仅有 1/4 联合达标。<a href="?paper=aerotouchadaptive&amp;env=E4&amp;level=L3&amp;task=wipe">E4-L3 擦板</a>有三次补擦后零残留，擦除顺序未通过。<a href="?paper=aerotouchadaptive&amp;env=E5&amp;level=L1&amp;task=write">E5-L1 书写</a>和<a href="?paper=aerotouchadaptive&amp;env=E5&amp;level=L3&amp;task=valve">E5-L3 旋阀</a>各有三次任务完成但位置超差。全矩阵有 16 次插装重对准，均联合达标。</p>
+<p>新增 200 次中，V2 与自适应版分别最终完成 194 次和 200 次，联合达标 185 次和 187 次。全部 220 次中，自适应版最终完成 220 次，精度与联合达标均为 207 次。按原任务判据通过 217 次，原联合达标 204 次。</p>
+<p>按原任务判据与精度联合统计，三个组合仅有 1/4 达标。<a href="?paper=aerotouchadaptive&amp;env=E4&amp;level=L3&amp;task=wipe">E4-L3 擦板</a>四次最终擦净，其中三次补擦后零残留，擦除顺序未通过。<a href="?paper=aerotouchadaptive&amp;env=E5&amp;level=L1&amp;task=write">E5-L1 书写</a>和<a href="?paper=aerotouchadaptive&amp;env=E5&amp;level=L3&amp;task=valve">E5-L3 旋阀</a>各有三次任务完成但位置超差。全矩阵有 16 次插装重对准，均联合达标。</p>
 <h3>冻结方案与未知参数</h3>
 <p>控制器沿用 V2 的任务轨迹、视觉检查、联锁和扰动观测。小型网络根据近期跟踪误差预测误差变化，控制器据此在线调整方向阻尼。擦板固定相对站位，并依据运动状态限制进度和关节参考速度。各档共用同一套自适应规则，保留任务工具、目标轨迹和负载档位等先验。</p>
 <p>控制器不读取工件实际接触刚度、阻尼或摩擦真值，关闭新增的接触力估计反馈。图中接触力来自离线仿真记录。跟踪达标不能证明真实接触力安全。</p>
 <h3>怎样理解配对结果</h3>
 <p>按任务、工况、负载和种子与已发布的 AeroTouchV2 配对。E1、E2 共 40 次为无接触跟踪。E3 至 E5 共 180 次有接触，按 L1 至 L3 分档。E5 为 6 m/s 左侧风，含 10% 湍流。网络训练用过 E4 的 L1、L3 数据。各组合只有 4 次，无法据此承诺未知工件的成功率。</p>
 <p>标准 E5-L2 整定阶段五项任务各 6 次，联合达标 30/30。矩阵只收录其中与 V2 配对的 20 次。其余 200 次在冻结后新增。另行改变刚度等参数的压力测试未计入。对照方向均为 V2 → 自适应。</p>
-<p>矩阵格子显示任务成功次数。接触任务检查工装、联锁和退出。擦板要求按规定顺序逐个擦除，并满足接触判据。即使补擦后没有残留，顺序错误仍计失败。插装允许受限的销套轻触，同时列出零触碰结果。全程及操作段的跟踪误差峰值须分别不超过 10 mm、5°，有效覆盖率至少 99.9%，并通过联锁检查。任务与精度同时通过才算联合达标。中断试次的峰值和时长只覆盖已记录部分。</p>
+<p>最终完成允许擦板补擦。原判据还要求按规定顺序逐个擦除并满足接触和行程条件。插装允许受限的销套轻触，同时列出零触碰结果。全程及操作段的跟踪误差峰值须分别不超过 10 mm、5°，有效覆盖率至少 99.9%，并通过联锁检查。任务与精度同时通过才算联合达标。中断试次的峰值和时长只覆盖已记录部分。</p>
 </section>
 <section id="v2Info" hidden>
 <h3>AeroTouchV2 · 保留整机扰动观测的协同控制</h3>
@@ -186,7 +211,7 @@
 <p><b>E5 左侧风</b>　面向洞洞板，风从末端左侧吹向右侧。以固定风向和标称 6 m/s 模拟轴流风机，方向在交接时锁定，湍流强度 10%，尺度 12 m，5 s 渐入。风速、风向作为已知仿真输入，当前版未做风速前馈。未标定风机射流剖面、板边绕流或遮挡。每项沿用 E4 的三档负载和四个种子，计入接触摩擦、滞后、噪声与关节摩擦。无末端力传感器。对照采用同种子的 AeroTouch E4。</p>
 <p><a href="../aerotouch-e5-summary.csv" download>E5 成功率汇总</a>　<a href="../aerotouch-e5.csv" download>E5 逐次评分与风场回读</a></p>
 <p><b>迎风组</b>　另取 E4 的 L2 任务与相同种子，共 20 次。标称迎风 9.5 m/s，湍流强度 0.1，5 s 渐入。均速与平均风载取记录窗口内插件加载比例超过 99% 的回读值。风况不同，不能把与无风基线的全部差异归因于控制器。</p>
-<p><b>如何读数</b>　矩阵显示任务成功次数除以试次总数。E1、E2 要求执行完整轨迹并正常结束，E3、E4、E5 还要通过工装验收。按原始指令以 50 Hz 对全程和操作段评分，两窗各自覆盖率 ≥99.9%、位置峰值 ≤10 mm、姿态峰值 ≤5°，才算精度达标。两项均通过称为联合达标。保护中断、起飞或交接失败均保留。</p>
+<p><b>如何读数</b>　矩阵按所选指标显示通过次数与总次数。E1、E2 要求执行完整轨迹并正常结束，E3、E4、E5 还要通过工装验收。按原始指令以 50 Hz 对全程和操作段评分，两窗各自覆盖率 ≥99.9%、位置峰值 ≤10 mm、姿态峰值 ≤5°，才算精度达标。两项均通过称为联合达标。保护中断、起飞或交接失败均保留。</p>
 <p>首轮留存 16 条无风、4 条迎风记录，另计四任务 124 条和连续腕换灯 36 条。E3-L2 旋阀种子 973387 首次在交接前因悬停检查脚本读取半行而中止，未进入任务。修复读取逻辑后用同样输入补测一次，悬停时长、阈值和控制库不变。矩阵统计四次有效试次，另列首次启动结果。其余正常进入任务后的失败均保留。部分新增试次曾使用最多 6 路并行仿真，观察到控制状态消息间隔增大后调回 4 路。下载明细中可查各次窗口内的最大状态消息间隔。四个种子反映这组固定测试输入下的表现，不能据此保证实机成功率。原型仍依赖模拟动捕、已知几何和预设轨迹，尚未验证完整后备策略与实机可靠性。</p>
 <details><summary>联合估计能减少多少误停？独立的一维制动算例</summary>
 <p>在 10,000 组相同输入下，仅检查延时段会错误放行 2,773 次。把接触和风的各自上限相加，误停 2,825 次。直接限制二者之和，误停 196 次。后两者在该模型中均未错误放行。此算例单独统计，不计入飞行成功率。</p>
@@ -228,7 +253,7 @@
 <p>书写默认取笔尖接触力沿工具轴的投影，擦板默认取板面法向力。可切换两种投影，板面法向固定，工具轴随末端转动。擦板工具轴由 Gazebo 姿态插值得到。插装 YAML 仅设定几何间隙。</p>
 <p>阀门显示绕阀轴的接触力矩，灯泡显示夹爪传到灯泡轴的力矩，均可切换至工装实际阻力矩。点选启动或运行参考线图例可更改差值基准。这里的力矩取自工装轴，不等同于 TCP 局部力矩。点击峰值可定位到对应时刻。</p>
 <h3>误差与计数</h3><p>位置误差取末端三维距离，姿态误差取旋转夹角。统计按所选轮次或策略分组，平均值取组内所有有效采样点的算术平均。中断试次仅统计已记录部分，缺失区间不补零。</p>
-<p>任务成功按工装任务完成判定，无工装按完整执行判定。精度达标要求全程跟踪，WBC 全程与操作段的有效覆盖率均须达到 99.9%，位置峰值 ≤ 10 mm、姿态峰值 ≤ 5°。两项分别计数。点击表格行可选中对应工况，展开查看单次结果。</p>
+<p>接触擦板按最终清洁度和正常退出验收，其他接触任务按工装任务完成判定，无工装按完整执行判定。精度达标要求全程跟踪，WBC 全程与操作段的有效覆盖率均须达到 99.9%，位置峰值 ≤ 10 mm、姿态峰值 ≤ 5°。两项分别计数。点击表格行可选中对应工况，展开查看单次结果。</p>
 <h3>同步回放</h3><p>画面由 Gazebo 连杆与工装记录重绘。E5 全景叠加同机位渲染的轴流风机和风向箭头。侧风读数为当前试次向右的风速分量，按 8 Hz 采样。箭头减速显示，叶轮转速仅作示意。以任务指令起点为零秒，点击事件、进度条或曲线可定位。WBC 使用录像帧时间映射，Flying Hand 使用归档的任务起点偏移。</p></dialog>
 <div id="error" role="alert" hidden></div>
 </body></html>
