@@ -20,14 +20,17 @@ REMOTE_OUT=$(mktemp -d "$root/runs/$task-$level-XXXXXXXX")
 export REMOTE_OUT
 echo "Logs: $REMOTE_OUT"
 world="$scene/world.sdf"
-if [[ ${1:-} == --tool ]]; then
+options=()
+while [[ ${1:-} == --tool || ${1:-} == --e5 ]]; do
+  if [[ $1 == --e5 && ! -f build/libCrosswind.so ]]; then
+    echo 'Run bash build.sh to build the E5 wind plugin.' >&2
+    exit 1
+  fi
+  options+=("$1")
   shift
-  python3 - "$world" "$scene/tool.sdf" "$REMOTE_OUT/preview.sdf" <<'PY'
-import sys, xml.etree.ElementTree as ET
-scene = ET.parse(sys.argv[1])
-scene.find('world').append(ET.parse(sys.argv[2]).find('model'))
-scene.write(sys.argv[3], encoding='utf-8')
-PY
+done
+if (( ${#options[@]} )); then
   world="$REMOTE_OUT/preview.sdf"
+  python3 preview.py "$scene" "$world" "${options[@]}"
 fi
 exec gz sim "$@" "$world"

@@ -11,7 +11,11 @@ AeroTouch 提供 5 种空中操作任务的 Gazebo 工装、末端工具和参�
 ```bash
 bash build.sh
 bash run.sh bulb L1 --tool
+# E5 左侧风示例
+bash run.sh wipe L2 --e5 -r
 ```
+
+所有任务和档位均支持 `--e5`。风机在洞洞板正左侧，轴心与板心等高，向右送风 6 m/s，湍流强度 10%。在网页选择 E5 后点击「查看风场」，或[直接播放 Gazebo 风场演示](https://yalingma0510.github.io/AeroTouch/dashboard/e5-wind.mp4)。
 
 `--tool` 显示固定在工装前方的末端工具，便于查看几何和接触结构。去掉它可加载空工位，接入自己的机器人。完整的飞行控制、原始仿真日志和参数整定工程未随场景发布。
 

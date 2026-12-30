@@ -237,6 +237,8 @@ function navigate(changes={},push=true){
  video=series=run=null;charts=[];events=[];opened=''
  $('error').hidden=true
  const {paper,task,env,version}=state
+ $('windPreview').hidden=env!=='E5'
+ if($('windDialog').open)$('windDialog').close()
  for(const b of $('papers').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.paper===paper)
  $('workspace').hidden=paper==='more';$('pending').hidden=paper!=='more'
  if(paper==='more'){if(push)history.pushState(null,'',prefix+'paper=more');return}
@@ -844,6 +846,14 @@ async function openVideo(gen){
 function failure(e){$('error').hidden=false;$('error').textContent=e.message}
 async function init(){
  $('help').onclick=()=>$('info').showModal()
+ const preview=$('windVideo')
+ $('windPreview').onclick=()=>{
+  stop()
+  $('windDialog').showModal()
+  preview.currentTime=0
+  preview.play().catch(()=>{}) // Native controls remain available if playback is blocked.
+ }
+ $('windDialog').onclose=()=>preview.pause()
  db=await get('replay.json')
  // Only the 16 re-flown W2 valve trials replace old ids. E5 is an additional group.
  const score=r=>Object.assign(r,alignedArchive[r.id]||{})
