@@ -237,8 +237,7 @@ function navigate(changes={},push=true){
  video=series=run=null;charts=[];events=[];opened=''
  $('error').hidden=true
  const {paper,task,env,version}=state
- $('windPreview').hidden=env!=='E5'
- if($('windDialog').open)$('windDialog').close()
+ $('replayLabel').textContent='Gazebo 高清回放'
  for(const b of $('papers').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.paper===paper)
  $('workspace').hidden=paper==='more';$('pending').hidden=paper!=='more'
  if(paper==='more'){if(push)history.pushState(null,'',prefix+'paper=more');return}
@@ -718,8 +717,16 @@ function draw(){
  }).filter(Boolean)
  update(elapsed)
 }
+function paintWind(){
+ if(!video?.wind)return
+ const right=video.wind.paint(elapsed)
+ if(right==null)return
+ const label='Gazebo · 侧风 → '+right.toFixed(2)+' m/s'
+ if($('replayLabel').textContent!==label)$('replayLabel').textContent=label
+}
 function update(t){
  elapsed=Math.max(0,Math.min(run.end,t))
+ paintWind()
  $('now').textContent=time(elapsed);$('clock').value=elapsed
  $('clock').style.setProperty('--pct',elapsed/run.end*100+'%')
  if(series?.bulbTurns){
@@ -829,6 +836,16 @@ async function openVideo(gen){
   v.onloadedmetadata=resolve
   v.onerror=()=>reject(Error('录像无法读取，请完整解压并使用 Chrome 或 Edge 播放'))
  })
+ if(run.env==='E5'){
+  E5Field.create(v,run.id).then(field=>{
+   if(gen!==generation)return
+   v.wind=field
+   $('screen').append(field.canvas)
+   paintWind()
+  }).catch(()=>{
+   if(gen===generation)$('replayLabel').textContent='风场加载失败，请刷新'
+  })
+ }
  const dataReady=run.improved||run.aligned?readImprovedSeries(run):get(base+'series.json')
  const [data]=await Promise.all([dataReady,meta,setMovie(v,run,run.station)])
  if(gen!==generation)return
@@ -838,7 +855,7 @@ async function openVideo(gen){
   data.valveAngle=[...points.values()].sort((a,b)=>a[0]-b[0])
  }
  series=data
- v.onseeked=()=>{if(gen===generation){$('loading').hidden=true;$('play').disabled=false}}
+ v.onseeked=()=>{if(gen===generation){paintWind();$('loading').hidden=true;$('play').disabled=false}}
  v.onended=()=>{if(gen===generation){stop();update(run.end)}}
  v.playbackRate=parseFloat($('speed').value)
  draw();seek(0)
@@ -846,14 +863,6 @@ async function openVideo(gen){
 function failure(e){$('error').hidden=false;$('error').textContent=e.message}
 async function init(){
  $('help').onclick=()=>$('info').showModal()
- const preview=$('windVideo')
- $('windPreview').onclick=()=>{
-  stop()
-  $('windDialog').showModal()
-  preview.currentTime=0
-  preview.play().catch(()=>{}) // Native controls remain available if playback is blocked.
- }
- $('windDialog').onclose=()=>preview.pause()
  db=await get('replay.json')
  // Only the 16 re-flown W2 valve trials replace old ids. E5 is an additional group.
  const score=r=>Object.assign(r,alignedArchive[r.id]||{})

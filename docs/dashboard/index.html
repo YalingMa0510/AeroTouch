@@ -13,7 +13,8 @@
 <script defer src="v2.js?v=v2-6c6fdcf53a"></script>
 <script defer src="wbc-aligned.js?v=20261229-1"></script>
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
-<script defer src="replay.js?v=e5-fan-1"></script>
+<script defer src="e5-field.js?v=1"></script>
+<script defer src="replay.js?v=e5-inline-1"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -50,16 +51,7 @@
  @media(max-width:520px){#papers{gap:0 13px}#papers button,#papers .scenes{font-size:13px;height:34px}}
  @media(max-width:389px){#papers{gap:0 10px}#papers button,#papers .scenes{font-size:12px}}
  </style><style>
-#windPreview{display:flex;width:100%;gap:10px;margin:-3px 0 16px;padding:10px 14px;border:1px solid #abdcd6;border-radius:8px;background:#ebf8f6;color:#07635e;font-weight:600}
-#windPreview:hover{background:#daf2ee}
-#windPreview small{font-weight:400;font-size:13px;margin-right:auto}
-#windPreview strong{font-size:13px;display:flex;align-items:center;gap:5px}
-#windDialog{width:960px;max-width:94vw;padding:clamp(14px,2vw,24px)}
-#windDialog h2{margin:0 0 12px;font-size:18px}
-#windDialog video{position:static;display:block;aspect-ratio:16/9;background:#142938;border-radius:8px;margin-bottom:12px}
-#windDialog a{margin-top:10px;color:var(--teal);font-weight:600}
-#windDialog form button{padding:4px}
-@media(max-width:620px){#windPreview{justify-content:space-between;font-size:13px}#windPreview small{display:none}}
+#screen .e5Field{position:absolute;top:0;left:0;width:59.625%;height:auto;pointer-events:none}
 </style></head>
 <body>
 <header><div class="top">
@@ -97,24 +89,12 @@
 <label>负载<select id="level"></select></label>
 <label>试次<select id="trial"></select></label>
 </div>
-<button id="windPreview" hidden aria-haspopup="dialog" aria-controls="windDialog">
-  <span>E5 · 左侧轴流风机</span><small>从左向右 · 6 m/s · 10% 湍流</small>
-  <strong><span data-icon="play"></span>查看风场</strong>
-</button>
-<dialog id="windDialog" aria-labelledby="windTitle">
-  <form method="dialog"><button aria-label="关闭风场预览" data-icon="close"></button></form>
-  <h2 id="windTitle">E5 风场示意 · Gazebo</h2>
-  <video id="windVideo" muted playsinline controls loop preload="none" src="e5-wind.mp4" aria-label="轴流风机从洞洞板左侧向右送风"></video>
-  <p>风机轴心与板心等高，距地面 1.50 m。侧风在 5 秒内升至标称 6 m/s，湍流强度 10%，尺度 12 m。蓝色箭头放慢显示风向变化。</p>
-  <p>这是独立的工位演示。原试次回放和评分保持不变。</p>
-  <a href="../AeroTouch-Gazebo.zip?v=e5" download><span data-icon="download"></span>下载含 E5 的 Gazebo 场景</a>
-</dialog>
 <div id="progress" role="status" hidden></div>
 <div id="empty" hidden></div>
 <div id="active">
 <div class="replay">
 <section class="player" id="player">
-<div id="movie"><div id="screen"></div><div class="overlay"><span>Gazebo 高清回放</span><span id="cameraLabel">工位近景</span><select hidden id="scene" aria-label="自由空间回放视角"><option value="station">工位近景 · 静态参考</option><option value="free">末端跟随 · 无工装</option></select></div><div id="loading">正在载入录像…</div></div>
+<div id="movie"><div id="screen"></div><div class="overlay"><span id="replayLabel">Gazebo 高清回放</span><span id="cameraLabel">工位近景</span><select hidden id="scene" aria-label="自由空间回放视角"><option value="station">工位近景 · 静态参考</option><option value="free">末端跟随 · 无工装</option></select></div><div id="loading">正在载入录像…</div></div>
 <div class="controls">
 <button id="play" disabled aria-label="播放" data-icon="play"></button><button id="reset" aria-label="回到起点" data-icon="reset"></button>
 <output id="now">00:00.0</output><input type="range" aria-label="仿真时间线" min="0" step="0.001" value="0" id="clock"><output id="end"></output>
@@ -220,6 +200,6 @@
 <p>阀门显示绕阀轴的接触力矩，灯泡显示夹爪传到灯泡轴的力矩，均可切换至工装实际阻力矩。点选启动或运行参考线图例可更改差值基准。这里的力矩取自工装轴，不等同于 TCP 局部力矩。点击峰值可定位到对应时刻。</p>
 <h3>误差与计数</h3><p>位置误差取末端三维距离，姿态误差取旋转夹角。统计按所选轮次或策略分组，平均值取组内所有有效采样点的算术平均。中断试次仅统计已记录部分，缺失区间不补零。</p>
 <p>任务成功按工装任务完成判定，无工装按完整执行判定。精度达标要求全程跟踪，WBC 全程与操作段的有效覆盖率均须达到 99.9%，位置峰值 ≤ 10 mm、姿态峰值 ≤ 5°。两项分别计数。点击表格行可选中对应工况，展开查看单次结果。</p>
-<h3>同步回放</h3><p>画面由 Gazebo 连杆与工装记录重绘。以任务指令起点为零秒，点击事件、进度条或曲线可定位。WBC 使用录像帧时间映射，Flying Hand 使用归档的任务起点偏移。</p></dialog>
+<h3>同步回放</h3><p>画面由 Gazebo 连杆与工装记录重绘。E5 全景叠加同机位渲染的轴流风机和风向箭头。侧风读数为当前试次向右的风速分量，按 8 Hz 采样。箭头减速显示，叶轮转速仅作示意。以任务指令起点为零秒，点击事件、进度条或曲线可定位。WBC 使用录像帧时间映射，Flying Hand 使用归档的任务起点偏移。</p></dialog>
 <div id="error" role="alert" hidden></div>
 </body></html>
