@@ -68,7 +68,7 @@ const E5Field=(()=>{
 
  async function create(video,id){
   const [atlas,records]=await load()
-  const read=track(records[id])
+  const read=track(records[id] ?? fastWind[id])
   const canvas=document.createElement('canvas')
   canvas.width=W;canvas.height=H;canvas.className='e5Field'
   canvas.setAttribute('aria-hidden','true')

@@ -13,8 +13,9 @@
 <script defer src="v2.js?v=v2-6c6fdcf53a"></script>
 <script defer src="wbc-aligned.js?v=20261229-1"></script>
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
-<script defer src="e5-field.js?v=1"></script>
-<script defer src="replay.js?v=e5-inline-1"></script>
+<script defer src="fast.js?v=ft-d8c2e3869a81"></script>
+<script defer src="e5-field.js?v=ft-d8c2e3869a81"></script>
+<script defer src="replay.js?v=ft-d8c2e3869a81"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -46,17 +47,22 @@
  </style><style>
  #adaptiveInfo h3{margin:18px 0 7px}#adaptiveInfo p{line-height:1.8;margin:0 0 9px}
  #papers{gap:clamp(12px,1.45vw,25px);padding-left:12px}
- @media(max-width:1240px){.top{height:auto;grid-template-columns:auto 1fr}.brand{padding:12px 16px}.tools{grid-column:2;grid-row:1}#papers{grid-row:2;grid-column:1/-1;height:42px;justify-content:center;gap:16px;padding:0 8px}}
+ @media(max-width:1530px){.top{height:auto;grid-template-columns:auto 1fr}.brand{padding:12px 16px}.tools{grid-column:2;grid-row:1}#papers{display:flex;flex-wrap:wrap;grid-row:2;grid-column:1/-1;height:auto;justify-content:center;gap:0 16px;padding:0 8px}#papers button,#papers .scenes{height:39px}}
  @media(max-width:835px){#papers{display:flex;flex-wrap:wrap;height:auto;align-items:center;justify-content:center;gap:0 17px;padding:0 8px}#papers button,#papers .scenes{font-size:14px;height:37px}#papers .scenes svg{display:none}}
  @media(max-width:520px){#papers{gap:0 13px}#papers button,#papers .scenes{font-size:13px;height:34px}}
  @media(max-width:389px){#papers{gap:0 10px}#papers button,#papers .scenes{font-size:12px}}
  </style><style>
 #screen .e5Field{position:absolute;top:0;left:0;width:59.625%;height:auto;pointer-events:none}
+</style><style>
+#fastInfo h3{margin:18px 0 7px}#fastInfo p{line-height:1.8;margin:0 0 9px}
+#fastGroups td,#fastTrials td{font-variant-numeric:tabular-nums}
+#fastTrials tr[aria-current]{background:#e3f2ff}
+#fastTrials td:last-child{white-space:normal;min-width:11em}
 </style></head>
 <body>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 9l22 22M31 9 9 31"/><circle cx="9" cy="9" r="6"/><circle cx="31" cy="9" r="6"/><circle cx="9" cy="31" r="6"/><circle cx="31" cy="31" r="6"/><path fill="currentColor" d="m20 13 7 7-7 7-7-7Z"/></svg>AeroTouch</div>
-<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="aerotouch">AeroTouch</button><button data-paper="aerotouchv2">AeroTouchV2</button><button data-paper="aerotouchadaptive">AeroTouchAdaptive</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip?v=e5" download title="下载 15 套 Gazebo 工位，支持无风和 E5 侧风"><span data-icon="download"></span>Gazebo 场景</a></nav>
+<nav id="papers" aria-label="算法与文献"><button data-paper="wbc">WBC 整定</button><button data-paper="wbc-improved">WBC 改进</button><button data-paper="aerotouch">AeroTouch</button><button data-paper="aerotouchv2">AeroTouchV2</button><button data-paper="aerotouchadaptive">AeroTouchAdaptive</button><button data-paper="aerotouchfast">AeroTouchFast</button><button data-paper="flyinghand">Flying Hand</button><a class="scenes" href="../AeroTouch-Gazebo.zip?v=e5" download title="下载 15 套 Gazebo 工位，支持无风和 E5 侧风"><span data-icon="download"></span>Gazebo 场景</a></nav>
 <div class="tools"><button id="help"><span data-icon="info"></span>数据说明</button></div>
 </div></header>
 <div id="pending" hidden><span data-icon="book"></span><h2>相关文献待添加</h2><p>添加文献和配套仿真后，可在这里查看各任务的结果矩阵。</p></div>
@@ -123,6 +129,20 @@
 <footer id="provenance"></footer>
 </main></div>
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
+<section id="fastInfo" hidden>
+<h3>AeroTouchFast · 机械臂与基座的运动分配</h3>
+<p>使用预录操作路径和实时机器人状态。在擦拭、书写、对准、取放和旋阀的指定动作中，规划器根据当前机械臂雅可比、关节位置和速度、制动余量及飞行状态，选择可承担的相对位移，平滑调整基座参考。保留 Adaptive 的末端目标、全身控制、调速和保护。Fast 是版本名，本轮没有直接缩短动作时长，未测试真人在线反应速度。</p>
+<h3>本轮结果</h3>
+<p>216 对完整任务段中，基座总行程减少 8.85%，关节总转角增加 20.83%，平均操作时间从 91.558 s 变为 91.539 s。书写贡献了约 80% 的基座行程净减少量。基座行程减少的 208 对中，有 79 对位置峰值误差反而上升。</p>
+<p>与 Adaptive 相比，联合达标多 1 次，任务成功少 4 次。Fast 有 4 次飞行异常中断，包括<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E4-insert-L3-s854315">插装持续大倾角</a>、<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-wipe-L2-s858403">擦板非计划落地</a>和下述两次旋阀异常。另有 3 次擦板最终擦净，擦除顺序未通过。</p>
+<h3>怎样比较两版</h3>
+<p>Gazebo 与 PX4 软件在环仿真。按任务、工况、负载和种子配对。E1、E2 为无接触跟踪，E3 至 E5 各有 L1、L2、L3 三档接触负载。E5 在 E4 上叠加 6 m/s 左侧风和 10% 湍流。每格 4 次，Fast 共新跑 220 次。对照采用已发布的 Adaptive，其中 E5-L2 含原整定样本。</p>
+<p>任务成功沿用原工装和流程判据。无接触时检查轨迹流程。接触插装允许轻触，另列零触碰结果。擦板还检查擦除顺序。精度要求各评分窗原始数据覆盖率至少 99.9%，位置峰值不超过 10 mm、姿态峰值不超过 5°，且无阻塞。任务与精度均通过才算联合达标。各项比例均保留失败试次。</p>
+<h3>为什么转到 360° 仍可能失败</h3>
+<p><a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L3-s854928">E5-L3 旋阀，种子 854928</a> 在 39.26 s 位置超差，42.68 s 出现 75.14 N 交互力峰值，44.20 s 连续求解失败达到 10 拍。阀角虽已到 360°，但飞行失高，任务中断。偏差在保护触发前已经扩大。<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L1-s854316">E5-L1 轻载旋阀</a>也出现失高，交互力峰值仅 2.50 N。仅用重载冲击无法解释所有中断，根因仍需独立验证。</p>
+<h3>怎样读运动指标</h3>
+<p>仅在两版都走完任务段时比较运动量。按各自实际操作窗口，以 20 Hz 插值状态估计并补上末点。基座行程累加三维位置增量的长度，关节总转角累加六轴各自的绝对转角。操作用时包括窗口内的纠偏和等待。分配偏移是规划指令，实际行程还受扰动、姿态和跟踪误差影响。每格样本少，结果只描述本组仿真。</p>
+</section>
 <section id="adaptiveInfo" hidden>
 <h3>AeroTouchAdaptive · AeroTouch自适应</h3>
 <p>人类遥操作场景使用预录的操作意图，系统按可见状态调速，必要时可重对准、补擦或等候工装确认。记录中的操作修正由共享控制逻辑触发。真人可能主动停下或重新尝试，本轮未测量真人接管效果。每次启动单独计数。</p>
