@@ -15,7 +15,7 @@
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
 <script defer src="fast.js?v=ft-d8c2e3869a81"></script>
 <script defer src="e5-field.js?v=ft-d8c2e3869a81"></script>
-<script defer src="replay.js?v=ft-d8c2e3869a81"></script>
+<script defer src="replay.js?v=rr-1c2b93a838f0"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -58,6 +58,14 @@
 #fastGroups td,#fastTrials td{font-variant-numeric:tabular-nums}
 #fastTrials tr[aria-current]{background:#e3f2ff}
 #fastTrials td:last-child{white-space:normal;min-width:11em}
+</style><style>
+#progress .wipeRounds{border-bottom:1px solid #b6d8d1;margin:0 0 9px;padding-bottom:7px}
+#progress .wipeRounds .atbar{margin-bottom:6px}
+.wipeRow{display:flex;gap:4px 18px;flex-wrap:wrap;line-height:1.6;padding:5px 9px;border-left:3px solid transparent;font-variant-numeric:tabular-nums}
+.wipeRow b{min-width:48px}
+.wipeRow[aria-current]{background:white;border-color:var(--teal)}
+#outcomes{flex-wrap:wrap}
+@media(max-width:630px){.wipeRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px}.wipeRow b{grid-column:1/-1}}
 </style></head>
 <body>
 <header><div class="top">
@@ -145,6 +153,7 @@
 </section>
 <section id="adaptiveInfo" hidden>
 <h3>AeroTouchAdaptive · AeroTouch自适应</h3>
+<p><a href="?paper=aerotouchadaptive&amp;trial=ad26-rr-E4-wipe-L3-s860553">E4-L3 擦板复跑</a>单列四个原种子的第二次仿真。最终擦净要求任务正常完成、退出检查通过、两排均零残留。首遍擦净还要求各行首次结束时无残留。按序擦除检查上排正序与下排逆序，原任务判据还检查行程方向和有效接触。补擦用时从行末到补擦返回，按执行时标计算。原矩阵和 V2 配对不变。</p>
 <p>人类遥操作场景使用预录的操作意图，系统按可见状态调速，必要时可重对准、补擦或等候工装确认。记录中的操作修正由共享控制逻辑触发。真人可能主动停下或重新尝试，本轮未测量真人接管效果。每次启动单独计数。</p>
 <h3>这次对比发现了什么</h3>
 <p>新增 200 次中，任务成功由 194 次增至 197 次，联合达标由 185 次变为 184 次。E5-L2 的 20 个配对整定样本贡献了 5 次净增益。全矩阵的联合达标数从 200 增至 204，不能据此认定跨工况精度改善。</p>

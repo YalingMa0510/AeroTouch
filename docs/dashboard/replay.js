@@ -60,7 +60,7 @@ const time=t=>String(Math.floor(Math.round(t*10)/600)).padStart(2,'0')+':'+(Math
 const fmt=n=>Number.isFinite(n)?n.toFixed(3):'—'
 const options=(el,items,value)=>{el.replaceChildren(...items.map(([k,v])=>new Option(v,k)));el.value=value;el.disabled=items.length<2}
 const trialOrder=(a,b)=>(db.order[a.id]??a.seed)-(db.order[b.id]??b.seed)
-const trialLabel=(r,i)=>[r.id,'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.seed]
+const trialLabel=(r,i)=>[r.id,r.wipeRound?r.wipeRound+' · 种子 '+r.seed:'第 '+(db.order[r.id]??i+1)+' 次 · 种子 '+r.seed]
 const group=r=>r.source==='fh'?r.policy:r.source==='e5'?'aerotouch':r.source
 // The eight repeats use the original seeds. Count one round at a time.
 const rows=()=>db.runs.filter(r=>group(r)===state.version).map(r=>state.firstRound&&r.task===state.task?(db.priorByRepeat.get(r.id)||r):r)
@@ -154,6 +154,7 @@ function boardPreview(){
  $('empty').innerHTML='<svg class="chalkboard" viewBox="0 0 760 420" aria-label="两行书写目标" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg><h2>书写目标 · '+lines.join(' / ')+'</h2><p>左下黑板 · 与擦黑板共用板面 · 目标轨迹预览</p>'
 }
 function renderOutcome(trial){
+ $('wipeClean')?.remove()
  const note=$('outcomeNote')
  note.replaceChildren()
  note.hidden=true
@@ -185,6 +186,15 @@ function renderOutcome(trial){
  if(trial.strict!=null&&!trial.aero&&trial.task==='insert'&&!noContact(trial.env)){
   const status=ok=>ok?'通过':'未通过'
   line('插装验收','允许轻触 '+status(trial.complete)+'，零触碰 '+status(trial.strict)+'。最小间隙 '+fmt(trial.margin)+' mm，离线峰值力 '+fmt(trial.forcePeak)+' N。')
+ }
+ if(trial.wipeRound){
+  $('status').textContent=trial.complete?'原判据通过':'原判据未通过'
+  const clean=document.createElement('span')
+  clean.className=trial.finalClean?'ok':'fail'
+  clean.textContent=trial.finalClean?'最终擦净':'未完成擦净'
+  clean.id='wipeClean'
+  $('outcomes').prepend(clean)
+  line('擦板过程',trial.wipeRound+' · 首遍上排剩 '+trial.upperMiss+' 个，下排剩 '+trial.lowerMiss+' 个。'+(trial.wipeOrder?'按序擦除。':'擦除顺序未通过。')+'补擦实际用时 '+fmt(trial.actualExtra)+' s。')
  }
  if(trial.v2||trial.adaptive||trial.fast){
   if(trial.chalk)line('板面检查','末次残留 '+trial.chalk.join(' / ')+' 个标记，局部补擦 '+trial.retry+' 次。'+(trial.unseen?'图像过期或缺失 '+trial.unseen+' 次。':'')+(trial.inhibit?'运动余量不足，跳过补擦 '+trial.inhibit+' 次。':''))
@@ -247,6 +257,7 @@ function navigate(changes={},push=true){
  if(!free(env)&&!db.levels[state.level])state.level='L1'
  const level=free(env)?'free':state.level
  const matches=all.filter(r=>r.task===task&&r.env===env&&r.level===level).sort(trialOrder)
+ if(isAdaptive()&&task==='wipe'&&env==='E4'&&level==='L3')matches.push(...wipeRepeat)
  run=matches.find(r=>r.id===changes.trial)||matches[0]
  const url=new URLSearchParams({paper,task,env,level,version})
  if(run)url.set('trial',run.id)
@@ -310,7 +321,7 @@ function navigate(changes={},push=true){
 function restore(){
  const q=new URLSearchParams(location.hash.slice(1)||location.search||'trial=w2v2-e2-spin2-val-bulb-E2-L1-s974388-smooth-clock1')
  const trialId=q.get('trial')||''
- const r=db.runs.find(r=>r.id===trialId||r.replacedValve===trialId)||db.runs.find(r=>r.bulbSpin&&r.replaces===trialId)||db.runs.find(r=>r.valveTarget===360&&(r.env==='E1'?r.id.replace(/-clock1$/,''):(r.replacedValve||r.id)).replace('-v360b-val-valve-','-val-valve-')===trialId)||db.priorById.get(q.get('trial'))
+ const r=wipeRepeat.find(r=>r.id===trialId)||db.runs.find(r=>r.id===trialId||r.replacedValve===trialId)||db.runs.find(r=>r.bulbSpin&&r.replaces===trialId)||db.runs.find(r=>r.valveTarget===360&&(r.env==='E1'?r.id.replace(/-clock1$/,''):(r.replacedValve||r.id)).replace('-v360b-val-valve-','-val-valve-')===trialId)||db.priorById.get(q.get('trial'))
  const paper=r?(r.fast?'aerotouchfast':r.adaptive?'aerotouchadaptive':r.v2?'aerotouchv2':r.aero?'aerotouch':r.improved?'wbc-improved':r.source==='fh'?'flyinghand':'wbc'):['wbc-improved','flyinghand','aerotouch','aerotouchv2','aerotouchadaptive','aerotouchfast'].includes(q.get('paper'))?q.get('paper'):q.get('view')==='flyinghand'?'flyinghand':'wbc'
  const list=versions[paper]||versions.wbc
  const version=r?group(r):Object.hasOwn(list,q.get('version'))?q.get('version'):(paper==='aerotouchfast'?'atfast':paper==='aerotouchadaptive'?'atadaptive':paper==='aerotouchv2'?'v2':paper==='aerotouch'?'aerotouch':paper==='wbc-improved'?'improved':paper==='wbc'?'new':'fixed')
@@ -379,6 +390,40 @@ function renderV2(p){
  node('p',d,'中断试次只展示已有记录的峰值。插装同时按允许轻触和原零触碰判据评分。其余任务两列判据一致。')
 }
 
+const wipeRepeat=[{"id":"ad26-rr-E4-wipe-L3-s860553","env":"E4","level":"L3","task":"wipe","seed":860553,"replicate":1,"tuning":false,"complete":true,"accurate":true,"joint":true,"strict":true,"finished":true,"terminal":"OK","peak":6.278604783197075,"deg":0.7029305383321858,"elapsed":58.792988220567,"previous":"av2-E4-wipe-L3-s860553","oldOk":true,"oldAcc":true,"oldJoint":true,"oldPeak":5.94763982063458,"oldTime":58.493095754359004,"adjustments":0,"extraSeconds":0,"actions":"","recoveryEvents":[],"coverage":1.0,"retry":0,"realign":0,"unseen":0,"inhibit":0,"chalk":[0,0],"residual":0,"wipeOrder":true,"finalClean":true,"firstClean":true,"upperMiss":0,"lowerMiss":0,"firstMissing":[[],[]],"actualExtra":0,"upperGap":0.03912,"geometryPrediction":[],"roundName":"复跑","variant":"AeroTouchAdaptive","source":"atadaptive","adaptive":true,"aero":true,"windCase":false,"sealed":"w2v2-fresh-board-val-wipe-E1-L3-s860553-wp","improved":true,"stats":[[0.0624259627,2961.7717645635,6.278604783,2940],[0.001818296549,476.249160638264,0.7029305383,2940]],"events":[["上行起擦",22.192],["上行擦净",24.116],["下行起擦",30.336],["下行擦净",32.272]],"end":58.792988,"station":false,"rerun":true,"wipeRound":"复跑"},{"id":"ad26-rr-E4-wipe-L3-s853636","env":"E4","level":"L3","task":"wipe","seed":853636,"replicate":2,"tuning":false,"complete":false,"accurate":true,"joint":false,"strict":false,"finished":true,"terminal":"OK","peak":4.337452873115048,"deg":0.6247268615289171,"elapsed":67.54415608637198,"previous":"av2-E4-wipe-L3-s853636","oldOk":true,"oldAcc":true,"oldJoint":true,"oldPeak":4.068855430058446,"oldTime":58.46208226805699,"adjustments":1,"extraSeconds":8.664,"actions":"repeat_strip","recoveryEvents":[["局部补擦",25.876]],"coverage":1.0,"retry":1,"realign":0,"unseen":0,"inhibit":0,"chalk":[0,0],"residual":0,"wipeOrder":false,"reason":"最终两行均已擦净，但擦除顺序未通过原判据。","finalClean":true,"firstClean":false,"upperMiss":11,"lowerMiss":0,"firstMissing":[[8,9,10,11,12,13,14,15,16,17,18],[]],"actualExtra":8.798057,"upperGap":3.08873,"geometryPrediction":[8,9,10,11,12,13,14,15,16,17,18],"roundName":"复跑","variant":"AeroTouchAdaptive","source":"atadaptive","adaptive":true,"aero":true,"windCase":false,"sealed":"w2v2-fresh-board-val-wipe-E1-L3-s853636-wp","improved":true,"stats":[[0.02230749206,3462.81931404811,4.337452873,3378],[0.001835756291,535.774499701631,0.6247268615,3378]],"events":[["上行起擦",22.188],["局部补擦",25.876],["上行擦净",29.324],["下行起擦",39.08],["下行擦净",41.008]],"end":67.544156,"station":false,"rerun":true,"wipeRound":"复跑"},{"id":"ad26-rr-E4-wipe-L3-s879540","env":"E4","level":"L3","task":"wipe","seed":879540,"replicate":3,"tuning":false,"complete":true,"accurate":true,"joint":true,"strict":true,"finished":true,"terminal":"OK","peak":5.035739588586737,"deg":0.7514777206189085,"elapsed":58.89834808079401,"previous":"av2-E4-wipe-L3-s879540","oldOk":true,"oldAcc":true,"oldJoint":true,"oldPeak":3.9623633106784717,"oldTime":58.467282294459,"adjustments":0,"extraSeconds":0,"actions":"","recoveryEvents":[],"coverage":1.0,"retry":0,"realign":0,"unseen":0,"inhibit":0,"chalk":[0,0],"residual":0,"wipeOrder":true,"finalClean":true,"firstClean":true,"upperMiss":0,"lowerMiss":0,"firstMissing":[[],[]],"actualExtra":0,"upperGap":0.05893,"geometryPrediction":[],"roundName":"复跑","variant":"AeroTouchAdaptive","source":"atadaptive","adaptive":true,"aero":true,"windCase":false,"sealed":"w2v2-fresh-board-val-wipe-E1-L3-s879540-wp","improved":true,"stats":[[0.03949202729,3242.29295145767,5.035739589,2945],[0.00136451086,473.134430857567,0.7514777206,2945]],"events":[["上行起擦",22.188],["上行擦净",24.136],["下行起擦",30.404],["下行擦净",32.34]],"end":58.898348,"station":false,"rerun":true,"wipeRound":"复跑"},{"id":"ad26-rr-E4-wipe-L3-s856895","env":"E4","level":"L3","task":"wipe","seed":856895,"replicate":4,"tuning":false,"complete":true,"accurate":true,"joint":true,"strict":true,"finished":true,"terminal":"OK","peak":4.756113637924427,"deg":0.586051341636724,"elapsed":58.89505030012299,"previous":"av2-E4-wipe-L3-s856895","oldOk":true,"oldAcc":true,"oldJoint":true,"oldPeak":4.945618732725006,"oldTime":58.49364227224399,"adjustments":0,"extraSeconds":0,"actions":"","recoveryEvents":[],"coverage":1.0,"retry":0,"realign":0,"unseen":0,"inhibit":0,"chalk":[0,0],"residual":0,"wipeOrder":true,"finalClean":true,"firstClean":true,"upperMiss":0,"lowerMiss":0,"firstMissing":[[],[]],"actualExtra":0,"upperGap":0.04336,"geometryPrediction":[],"roundName":"复跑","variant":"AeroTouchAdaptive","source":"atadaptive","adaptive":true,"aero":true,"windCase":false,"sealed":"w2v2-fresh-board-val-wipe-E1-L3-s856895-wp","improved":true,"stats":[[0.06668819861,2944.01361462669,4.756113638,2945],[0.001017262611,479.670067559518,0.5860513416,2945]],"events":[["上行起擦",22.192],["上行擦净",24.156],["下行起擦",30.432],["下行擦净",32.368]],"end":58.89505,"station":false,"rerun":true,"wipeRound":"复跑"}]
+const wipeExtras={"ad26-aa-E4-wipe-L3-s860553":{"wipeRound":"原试次","finalClean":true,"firstClean":false,"upperMiss":9,"lowerMiss":0,"actualExtra":9.719906,"upperGap":3.06826},"ad26-aa-E4-wipe-L3-s853636":{"wipeRound":"原试次","finalClean":true,"firstClean":true,"upperMiss":0,"lowerMiss":0,"actualExtra":0,"upperGap":1.59073},"ad26-aa-E4-wipe-L3-s879540":{"wipeRound":"原试次","finalClean":true,"firstClean":false,"upperMiss":4,"lowerMiss":0,"actualExtra":11.301459,"upperGap":2.98193},"ad26-aa-E4-wipe-L3-s856895":{"wipeRound":"原试次","finalClean":true,"firstClean":false,"upperMiss":6,"lowerMiss":0,"actualExtra":6.079085,"upperGap":2.98345}}
+const wipeMedia="https://raw.githubusercontent.com/YalingMa0510/AeroTouch/f945ab8bdf6a4d1aeefab281b22aa98c6e815bff/adaptive/"
+const wipeBlobs={"ad26-rr-E4-wipe-L3-s860553.bin":"83da878b95934f8d47033f8fc1f3817d447bbcec","ad26-rr-E4-wipe-L3-s860553-video.mp4":"3eed1c02ee1bfd4a6931147754e2b396c0408e86","ad26-rr-E4-wipe-L3-s853636.bin":"11c9e107960179db2bce34fe16c58fa438cabb85","ad26-rr-E4-wipe-L3-s853636-video.mp4":"73a63823514ec9c31023902a726e96846f5dca2e","ad26-rr-E4-wipe-L3-s879540.bin":"66119e3111f6295fdd30e9819d54e2493aab0dbb","ad26-rr-E4-wipe-L3-s879540-video.mp4":"05eba71e59abe139ed71fa196c8a9483e879affc","ad26-rr-E4-wipe-L3-s856895.bin":"cb7e2284d2991155954f247509dbe3360c79e6cc","ad26-rr-E4-wipe-L3-s856895-video.mp4":"3b55a1a8c5e55171c6b93c1fe1bd473569470f9c"}
+for(const r of adaptiveRuns)if(wipeExtras[r.id])Object.assign(r,wipeExtras[r.id])
+function wipeComparison(p,el,link,ratio,table){
+ const old=adaptiveRuns.filter(r=>r.wipeRound==='原试次')
+ const now=wipeRepeat
+ const seed=run.seed, other=(run.rerun?old:now).find(r=>r.seed===seed)
+ const card=el(p,'section',null,'wipeRounds')
+ card.setAttribute('aria-label','E4-L3 擦板同种子复跑')
+ const title=el(card,'div',null,'atbar')
+ el(title,'b','E4-L3 擦板 · 同种子复跑')
+ link(title,run.rerun?'查看同种子原试次':'查看同种子复跑','?paper=aerotouchadaptive&trial='+other.id).id='wipePair'
+ link(title,'两轮明细 CSV','../adaptive-e4-wipe.csv')
+ for(const [name,xs] of [['原试次',old],['复跑',now]]){
+  const row=el(card,'div',null,'wipeRow')
+  if(run.wipeRound===name)row.setAttribute('aria-current','true')
+  el(row,'b',name)
+  for(const [label,key] of [['最终擦净','finalClean'],['首遍擦净','firstClean'],['按序擦除','wipeOrder'],['原判据通过','complete'],['精度达标','accurate']])el(row,'span',label+' '+ratio(xs,key))
+ }
+ el(card,'div','种子 '+seed+' · 上排扫过标记时，擦面中心与板面的最大法向距离为 '+fmt(run.upperGap)+' mm。工装仅在距离小于 2 mm 且满足接触条件时登记擦除。','atdesc')
+ el(card,'div','复跑沿用原控制器、工装和评分器。矩阵与全局统计仅含原试次。补擦可清除残留，原判据仍检查擦除顺序与方向。','atdesc')
+ const body=table('两轮逐次结果与回放','wipeRuns',['种子','轮次','首遍残留','最终残留','按序擦除','补擦用时 s','原判据','位置峰值 mm','姿态峰值 °'])
+ for(const r of old.flatMap(a=>[a,now.find(b=>b.seed===a.seed)])){
+  const tr=el(body,'tr')
+  if(r===run)tr.setAttribute('aria-current','true')
+  link(el(tr,'td'),r.seed,'?paper=aerotouchadaptive&trial='+r.id)
+  for(const v of [r.wipeRound,r.upperMiss+r.lowerMiss,r.residual,r.wipeOrder?'是':'否',fmt(r.actualExtra),r.complete?'通过':'未通过',fmt(r.peak),fmt(r.deg)])el(tr,'td',v)
+ }
+ card.append(body.closest('details'))
+ p.prepend(card)
+}
+
 function renderAdaptive(p){
  const all=adaptiveRuns, same=all.filter(r=>r.env===state.env)
  const cell=same.filter(r=>r.level===(free(state.env)?'free':state.level)&&r.task===state.task)
@@ -395,7 +440,7 @@ function renderAdaptive(p){
  const link=(p,title,url)=>{const a=el(p,'a',title);a.href=url;return a}
  const opened=new Set([...p.querySelectorAll('details[open]')].map(d=>d.id))
  p.replaceChildren()
- el(p,'strong','AeroTouchAdaptive　'+state.env+' · '+(free(state.env)?'无接触':state.level)+' · '+tasks[state.task]+'　任务成功 '+ratio(cell,'complete')+'　精度达标 '+ratio(cell,'accurate')+'　联合达标 '+ratio(cell))
+ el(p,'strong','AeroTouchAdaptive　'+(run?.wipeRound?'主矩阵 · ':'')+state.env+' · '+(free(state.env)?'无接触':state.level)+' · '+tasks[state.task]+'　任务成功 '+ratio(cell,'complete')+'　精度达标 '+ratio(cell,'accurate')+'　联合达标 '+ratio(cell))
  const fresh=all.filter(r=>!r.tuning)
  el(p,'div','任务成功　V2 → 自适应　｜　新增试次　'+ratio(fresh,'oldOk')+' → '+ratio(fresh,'complete')+'　　全部　'+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　　有追加动作　'+ratio(all,'adjustments'),'attotals')
  el(p,'div','联合达标　V2 → 自适应　｜　'+state.env+'　'+both(same)+'　　新增试次　'+both(fresh)+'　　全部　'+both(all),'attotals')
@@ -414,6 +459,7 @@ function renderAdaptive(p){
  }
  const bar=el(p,'div',null,'atbar')
  if(run)link(bar,'同种子 AeroTouchV2','?paper=aerotouchv2&trial='+run.previous)
+ if(!run?.wipeRound)link(bar,'E4-L3 擦板复跑','?paper=aerotouchadaptive&trial='+wipeRepeat[0].id)
  link(bar,'逐次结果 CSV','../aerotouch-adaptive.csv')
  link(bar,'分组汇总 CSV','../aerotouch-adaptive-summary.csv')
  el(bar,'button','方法与评分说明').onclick=()=>$('info').showModal()
@@ -424,6 +470,7 @@ function renderAdaptive(p){
   for(const h of headers)el(tr,'th',h)
   return el(grid,'tbody')
  }
+ if(run?.wipeRound)wipeComparison(p,el,link,ratio,table)
  const interrupted=xs=>xs.length-count(xs,'finished')
  const crash=all.filter(r=>r.terminal==='CRASH').length
  const groups=table('按工况和任务查看　·　'+interrupted(all)+' 次中断，含 '+crash+' 次非计划落地或失高','adaptiveGroups',['范围','任务成功','精度达标','V2 联合','自适应联合','追加动作试次','中断'])
@@ -873,7 +920,8 @@ async function fetchReplay(url,options){
  const fast=url.startsWith(fastMedia),adaptive=url.startsWith(adaptiveMedia),v2=url.startsWith(v2Media),aligned=url.startsWith(alignedMedia)
  const remote=fast||adaptive||aligned||v2||url.startsWith(aeroMedia)
  const file=remote?url.slice((fast?fastMedia:adaptive?adaptiveMedia:aligned?alignedMedia:v2?v2Media:aeroMedia).length):''
- const blob=remote?(fast?fastBlobs:adaptive?adaptiveBlobs:aligned?alignedBlobs:v2?v2Blobs:aeroBlobs)[file]:null
+ if(adaptive&&Object.hasOwn(wipeBlobs,file))url=wipeMedia+file
+ const blob=wipeBlobs[file]??(remote?(fast?fastBlobs:adaptive?adaptiveBlobs:aligned?alignedBlobs:v2?v2Blobs:aeroBlobs)[file]:null)
  for(let attempt=0;attempt<6;attempt++){
   if(options?.signal?.aborted)throw new DOMException('Aborted','AbortError')
   const alternate=blob&&attempt===2
