@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- fast-standalone -->
+<script>if(new URLSearchParams(location.search).get("paper")==="aerotouchfast")location.replace("fast.html"+location.search+location.hash)</script>
 <title>AeroTouch · 空中操作仿真</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=bulbspin2">
 <script defer src="snapshot.js?v=bulbspin2"></script>
@@ -13,9 +15,9 @@
 <script defer src="v2.js?v=v2-6c6fdcf53a"></script>
 <script defer src="wbc-aligned.js?v=20261229-1"></script>
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
-<script defer src="fast.js?v=ft-d8c2e3869a81"></script>
+<script defer src="fast.js?v=whole-1aabf784d926"></script>
 <script defer src="e5-field.js?v=ft-d8c2e3869a81"></script>
-<script defer src="replay.js?v=mc-e5f87ed467a0"></script>
+<script defer src="replay.js?v=whole-e381a116a438"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -162,20 +164,7 @@
 <dialog id="info"><form method="dialog"><button aria-label="关闭" data-icon="close"></button></form><h2>数据说明</h2>
 <p><b>矩阵口径</b>　默认显示最终任务完成率。接触擦板可在同次任务中补擦，须正常完成、退出通过且最终两排清零。首遍擦净还要求两排在各自行程首次结束时都已清零。其他任务沿用各版原判据。联合达标要求最终完成与精度同时通过。中断保留在分母内。复跑不并入原组。选择“原始判据通过率”可复查历史结果。</p>
 <p>“导出矩阵明细 CSV”包含当前版本的五项指标，1 表示通过，0 表示未通过，空白表示不适用或无记录。擦板复核表的 miss 为首遍残留数，rework 为实测补擦秒数，original 为原任务判定。各版原评分文件保留原值。</p>
-<section id="fastInfo" hidden>
-<h3>AeroTouchFast · 机械臂与基座的运动分配</h3>
-<p>使用预录操作路径和实时机器人状态。在擦拭、书写、对准、取放和旋阀的指定动作中，规划器根据当前机械臂雅可比、关节位置和速度、制动余量及飞行状态，选择可承担的相对位移，平滑调整基座参考。保留 Adaptive 的末端目标、全身控制、调速和保护。Fast 是版本名，本轮没有直接缩短动作时长，未测试真人在线反应速度。</p>
-<h3>本轮结果</h3>
-<p>216 对完整任务段中，基座总行程减少 8.85%，关节总转角增加 20.83%，平均操作时间从 91.558 s 变为 91.539 s。书写贡献了约 80% 的基座行程净减少量。基座行程减少的 208 对中，有 79 对位置峰值误差反而上升。</p>
-<p>与 Adaptive 相比，联合达标多 1 次，任务成功少 4 次。Fast 有 4 次飞行异常中断，包括<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E4-insert-L3-s854315">插装持续大倾角</a>、<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-wipe-L2-s858403">擦板非计划落地</a>和下述两次旋阀异常。另有 3 次擦板最终擦净，擦除顺序未通过。</p>
-<h3>怎样比较两版</h3>
-<p>Gazebo 与 PX4 软件在环仿真。按任务、工况、负载和种子配对。E1、E2 为无接触跟踪，E3 至 E5 各有 L1、L2、L3 三档接触负载。E5 在 E4 上叠加 6 m/s 左侧风和 10% 湍流。每格 4 次，Fast 共新跑 220 次。对照采用已发布的 Adaptive，其中 E5-L2 含原整定样本。</p>
-<p>Fast 最终完成 216/220，联合达标 208/220。按原判据完成 213/220，联合达标 205/220。无接触时检查轨迹流程。接触插装允许轻触，另列零触碰结果。擦板的原判据还检查擦除顺序。精度要求各评分窗原始数据覆盖率至少 99.9%，位置峰值不超过 10 mm、姿态峰值不超过 5°，且无阻塞。任务与精度均通过才算联合达标。各项比例均保留失败试次。</p>
-<h3>为什么转到 360° 仍可能失败</h3>
-<p><a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L3-s854928">E5-L3 旋阀，种子 854928</a> 在 39.26 s 位置超差，42.68 s 出现 75.14 N 交互力峰值，44.20 s 连续求解失败达到 10 拍。阀角虽已到 360°，但飞行失高，任务中断。偏差在保护触发前已经扩大。<a href="?paper=aerotouchfast&amp;trial=ad26-ft-E5-valve-L1-s854316">E5-L1 轻载旋阀</a>也出现失高，交互力峰值仅 2.50 N。仅用重载冲击无法解释所有中断，根因仍需独立验证。</p>
-<h3>怎样读运动指标</h3>
-<p>仅在两版都走完任务段时比较运动量。按各自实际操作窗口，以 20 Hz 插值状态估计并补上末点。基座行程累加三维位置增量的长度，关节总转角累加六轴各自的绝对转角。操作用时包括窗口内的纠偏和等待。分配偏移是规划指令，实际行程还受扰动、姿态和跟踪误差影响。每格样本少，结果只描述本组仿真。</p>
-</section>
+<section id="fastInfo" hidden></section>
 <section id="adaptiveInfo" hidden>
 <h3>AeroTouchAdaptive · AeroTouch自适应</h3>
 <p><a href="?paper=aerotouchadaptive&amp;trial=ad26-rr-E4-wipe-L3-s860553">E4-L3 擦板复跑</a>单列四个原种子的第二次仿真。最终擦净要求任务正常完成、退出检查通过、两排均零残留。首遍擦净还要求各行首次结束时无残留。按序擦除检查上排正序与下排逆序，原任务判据还检查行程方向和有效接触。补擦用时从行末到补擦返回，按执行时标计算。原矩阵和 V2 配对不变。</p>

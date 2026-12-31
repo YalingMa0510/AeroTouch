@@ -558,89 +558,8 @@ function renderAdaptive(p){
  }
 }
 
-function renderFast(p){
- const all=fastRuns,same=all.filter(r=>r.env===state.env)
- const level=free(state.env)?'free':state.level
- const cell=same.filter(r=>r.level===level&&r.task===state.task)
- const n=(xs,k)=>xs.filter(r=>r[k]).length
- const rate=(xs,k)=>xs.length?n(xs,k)+'/'+xs.length:'—'
- const pair=(xs,a,b)=>rate(xs,a)+' → '+rate(xs,b)
- const mean=(xs,k)=>xs.reduce((s,r)=>s+r[k],0)/xs.length
- const travel=(xs,k,old)=>xs.length?fmt(mean(xs,old))+' → '+fmt(mean(xs,k)):'—'
- const el=(parent,tag,text,cls)=>{
-  const x=document.createElement(tag)
-  if(cls)x.className=cls
-  if(text!=null)x.textContent=text
-  parent.append(x)
-  return x
- }
- const link=(p,title,url)=>{const a=el(p,'a',title);a.href=url;return a}
- const opened=new Set([...p.querySelectorAll('details[open]')].map(d=>d.id))
- p.replaceChildren()
- el(p,'strong','AeroTouchFast　'+state.env+' · '+(level==='free'?'无接触':level)+' · '+tasks[state.task]+'　最终完成 '+rate(cell,'complete')+'　精度达标 '+rate(cell,'accurate')+'　联合达标 '+rate(cell,'joint'))
- el(p,'div','Adaptive → Fast　全部试次　最终完成 '+pair(all,'oldOk','complete')+'　精度达标 '+pair(all,'oldAcc','accurate')+'　联合达标 '+pair(all,'oldJoint','joint'),'attotals')
- const crashes=all.filter(r=>r.terminal==='CRASH')
- if(crashes.length)el(p,'div','飞行异常中断 '+crashes.length+' 次，均计入失败。完整配对中基座总行程减少 8.85%，关节总转角增加 20.83%，操作用时基本不变。','atdesc bad')
- const motion=(xs,title)=>{
-  const m=xs.filter(r=>r.baseM!=null)
-  el(p,'div',title+'（'+m.length+' 对）　基座行程 '+travel(m,'baseM','oldBaseM')+' m　关节总转角 '+travel(m,'armRad','oldArmRad')+' rad　操作用时 '+travel(m,'opS','oldOpS')+' s','atdesc')
- }
- motion(cell,'当前格操作段均值')
- if(run){
-  const detail=['种子 '+run.seed]
-  if(run.noVideo)detail.push('未进入任务段')
-  else{
-   if(run.oldPeak!=null)detail.push('位置峰值 '+fmt(run.oldPeak)+' → '+fmt(run.peak)+' mm')
-   detail.push('最大分配偏移 '+fmt(run.maxOffsetMm)+' mm')
-   if(run.windMean!=null)detail.push('满幅风速均值 '+fmt(run.windMean)+' m/s')
-   if(run.adjustments)detail.push('追加动作 '+run.adjustments+' 次')
-  }
-  if(run.reason)detail.push(run.reason)
-  if(run.stopCause||run.interruption)detail.push('控制保护 · '+(run.stopCause||run.interruption))
-  el(p,'div',detail.join('　·　'),'atdesc')
- }
- el(p,'div','预录遥操作路径回放，按机械臂余量调整基座轨迹。此次未测试真人在线反应速度。','atdesc')
- const bar=el(p,'div',null,'atbar')
- if(run)link(bar,'同种子 AeroTouchAdaptive','?paper=aerotouchadaptive&trial='+run.previous)
- link(bar,'原评分逐次 CSV','../aerotouch-fast.csv')
- link(bar,'原评分汇总 CSV','../aerotouch-fast-summary.csv')
- el(bar,'button','方法与评分说明').onclick=()=>$('info').showModal()
- const table=(title,id,headers)=>{
-  const d=el(p,'details',null,'atcompare')
-  d.id=id;d.open=opened.has(id);el(d,'summary',title)
-  const grid=el(el(d,'div',null,'scroll'),'table'),tr=el(el(grid,'thead'),'tr')
-  for(const h of headers)el(tr,'th',h)
-  return el(grid,'tbody')
- }
- const groups=table('按工况、负载和任务对照　·　中断 '+(all.length-n(all,'finished'))+' 次','fastGroups',['范围','最终完成','精度达标','联合达标','基座 m','关节 rad','操作 s','运动配对数'])
- const line=(label,xs)=>{
-  if(!xs.length)return
-  const row=el(groups,'tr'),m=xs.filter(r=>r.baseM!=null)
-  for(const v of [label,pair(xs,'oldOk','complete'),pair(xs,'oldAcc','accurate'),pair(xs,'oldJoint','joint'),travel(m,'baseM','oldBaseM'),travel(m,'armRad','oldArmRad'),travel(m,'opS','oldOpS'),m.length])el(row,'td',v)
- }
- line('全部',all)
- for(const env of ['E1','E2','E3','E4','E5']){
-  const xs=all.filter(r=>r.env===env)
-  line(env,xs)
-  for(const l of ['L1','L2','L3'])line(env+' · '+l,xs.filter(r=>r.level===l))
- }
- for(const l of ['L1','L2','L3'])line('接触 · '+l,all.filter(r=>r.level===l))
- for(const [key,label] of Object.entries(tasks))line(label,all.filter(r=>r.task===key))
- el(groups.parentElement.parentElement.parentElement,'p','联合达标由未通过转为通过 '+all.filter(r=>!r.oldJoint&&r.joint).length+' 次，反向变化 '+all.filter(r=>r.oldJoint&&!r.joint).length+' 次。Fast 中断 '+(all.length-n(all,'finished'))+' 次。运动指标是两版均走完任务段的配对均值。')
- const tbody=table('逐次对照　·　点击种子查看回放，未联合达标的试次排在前面','fastTrials',['工况','任务','种子','Adaptive 联合','Fast 联合','任务','精度','位置 mm','姿态 °','基座 m','关节 rad','操作 s','结果说明'])
- for(const r of [...all].sort((a,b)=>Number(a.joint)-Number(b.joint))){
-  const tr=el(tbody,'tr')
-  if(r===run)tr.setAttribute('aria-current','true')
-  el(tr,'td',r.env+(r.level==='free'?'':' · '+r.level));el(tr,'td',tasks[r.task])
-  link(el(tr,'td'),r.seed,'?paper=aerotouchfast&trial='+r.id)
-  for(const k of ['oldJoint','joint','complete','accurate'])el(tr,'td',r[k]?'通过':'未通过',r[k]?'':'bad')
-  for(const x of [r.peak,r.deg,r.baseM,r.armRad,r.opS])el(tr,'td',x==null?'—':fmt(x))
-  el(tr,'td',r.complete&&!r.originalOK?'最终擦净，原判据未通过':r.reason||(!r.accurate?'精度未达标':'通过'))
- }
-}
-
 function renderProgress(){
- if(isFast())return renderFast($('progress'))
+ if(isFast())return location.replace('fast.html'+location.search)
  if(isAdaptive())return renderAdaptive($('progress'))
  if(isV2())return renderV2($('progress'))
  const p=$('progress')
@@ -1117,6 +1036,7 @@ async function init(){
  $('matrixDownload').onclick=exportMatrix
  for(const b of $('papers').querySelectorAll('button'))b.onclick=()=>{
   const paper=b.dataset.paper
+  if(paper==='aerotouchfast'){location.assign('fast.html?paper=aerotouchfast');return}
   if(paper===state.paper)return
   const version=paper==='aerotouchfast'?'atfast':paper==='aerotouchadaptive'?'atadaptive':paper==='aerotouchv2'?'v2':paper==='aerotouch'?'aerotouch':paper==='wbc-improved'?'improved':paper==='flyinghand'?'fixed':'new'
   // Some W2 repeats have a different public id. Match the experiment, not the file name.
