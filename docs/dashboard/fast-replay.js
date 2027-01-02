@@ -584,11 +584,14 @@ function renderFast(p){
  el(p,'strong','AeroTouchFast · '+all[0].version.toUpperCase()+'　'+(run?.wipeRound?'主矩阵 · ':'')+state.env+' · '+(free(state.env)?'无接触':state.level)+' · '+tasks[state.task]+'　最终完成 '+ratio(cell,'complete')+'　精度达标 '+ratio(cell,'accurate')+'　联合达标 '+ratio(cell))
  const delta=(v,unit)=>v==null?'—':(v>0?'+':'')+fmt(v)+' '+unit
  const s=fastSummary
- el(p,'div','已核验 '+all.length+' / 220　·　当前组合 '+cell.length+' / 4　·　Adaptive → Fast　最终完成 '+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　联合达标 '+both(all),'attotals')
+ el(p,'div','组合 '+s.cells+' / 55　·　已核验 '+all.length+' / 220　·　当前组合 '+cell.length+' / 4　·　Adaptive → Fast　最终完成 '+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　联合达标 '+both(all),'attotals')
  el(p,'div','同种子双方均完成的 '+s.paired+' 对，Fast 相对 Adaptive 的变化中位数　操作用时 '+delta(s.secondsDeltaMedian,'s')+'　全程用时 '+delta(s.durationDeltaMedian,'s')+'　前三轴摆幅 '+delta(s.armDegDeltaMedian,'°'),'attotals')
+ const high=s.high
+ if(state.task==='wipe'&&high.n)el(p,'div','高负载擦板 · E3–E5 · 5 N　最终完成 '+high.complete+'/'+high.n+'　首遍擦净 '+high.firstClean+'/'+high.n+'　按序且正常结束 '+high.wipeOrder+'/'+high.n+'　联合达标 '+high.joint+'/'+high.n+'　操作用时 '+delta(high.secondsDeltaMedian,'s')+'　前三轴摆幅 '+delta(high.armDegDeltaMedian,'°'),'atdesc')
  const wipes=cell.filter(r=>r.level!=='free'&&r.task==='wipe')
- if(wipes.length)el(p,'div','首遍擦净 '+ratio(wipes,'firstClean')+'　64 点按序触发 '+ratio(wipes,'observedOrder')+'　按序且正常结束 '+ratio(wipes,'wipeOrder')+'　原判据 '+ratio(wipes,'originalOK')+(run?.wipeRmsN!=null?'　当前擦垫接触力 RMS '+fmt(run.wipeRmsN)+' N，峰值 '+fmt(run.wipePeakN)+' N':''),'atdesc')
+ if(wipes.length)el(p,'div','当前组合　首遍擦净 '+ratio(wipes,'firstClean')+'　64 点按序触发 '+ratio(wipes,'observedOrder')+'　按序且正常结束 '+ratio(wipes,'wipeOrder')+'　原判据 '+ratio(wipes,'originalOK')+(run?.wipeRmsN!=null?'　当前擦垫接触力 RMS '+fmt(run.wipeRmsN)+' N，峰值 '+fmt(run.wipePeakN)+' N':''),'atdesc')
  el(p,'div','预录遥操作意图，在线全身规划与自适应纠偏。中断计入失败，补擦计入用时。未跑种子不计入分母。','atdesc')
+ if(all.some(r=>r.priorUnscored))el(p,'div','运行记录　调度进程两次中断，影响 3 次 L3 书写和 4 次无接触试验。先前两次书写已触发跟踪保护。矩阵计同配置补跑结果，原记录见逐次 CSV。','atdesc')
 
  if(run){
   const detail=['种子 '+run.seed]
@@ -598,6 +601,7 @@ function renderFast(p){
    detail.push(run.adjustments?'追加 '+run.adjustments+' 次动作，计划延长 '+fmt(run.extraSeconds)+' s':'无追加离散动作')
    if(run.oldPeak!=null)detail.push('位置峰值 '+fmt(run.oldPeak)+' → '+fmt(run.peak)+' mm')
    if(run.sweepMmS!=null&&run.oldSweepMmS!=null)detail.push('两排主擦平均速率 '+fmt(run.oldSweepMmS)+' → '+fmt(run.sweepMmS)+' mm/s')
+   if(run.priorUnscored)detail.push('同配置补跑。原记录 '+run.priorProgress)
    if(run.plannerStop)detail.push(run.reason)
    if(run.armDeg!=null && run.oldArmDeg!=null)detail.push('前三轴摆幅 '+fmt(run.oldArmDeg)+'° → '+fmt(run.armDeg)+'°')
    if(run.duration!=null)detail.push('全程 '+fmt(run.oldDuration)+' → '+fmt(run.duration)+' s')
