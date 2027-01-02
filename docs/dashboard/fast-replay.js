@@ -587,7 +587,7 @@ function renderFast(p){
  el(p,'div','已核验 '+all.length+' / 220　·　当前组合 '+cell.length+' / 4　·　Adaptive → Fast　最终完成 '+ratio(all,'oldOk')+' → '+ratio(all,'complete')+'　联合达标 '+both(all),'attotals')
  el(p,'div','同种子双方均完成的 '+s.paired+' 对，Fast 相对 Adaptive 的变化中位数　操作用时 '+delta(s.secondsDeltaMedian,'s')+'　全程用时 '+delta(s.durationDeltaMedian,'s')+'　前三轴摆幅 '+delta(s.armDegDeltaMedian,'°'),'attotals')
  const wipes=cell.filter(r=>r.level!=='free'&&r.task==='wipe')
- if(wipes.length)el(p,'div','首遍擦净 '+ratio(wipes,'firstClean')+'　按序擦除 '+ratio(wipes,'wipeOrder')+'　原判据 '+ratio(wipes,'originalOK')+(run?.wipeRmsN!=null?'　当前擦垫接触力 RMS '+fmt(run.wipeRmsN)+' N，峰值 '+fmt(run.wipePeakN)+' N':''),'atdesc')
+ if(wipes.length)el(p,'div','首遍擦净 '+ratio(wipes,'firstClean')+'　64 点按序触发 '+ratio(wipes,'observedOrder')+'　按序且正常结束 '+ratio(wipes,'wipeOrder')+'　原判据 '+ratio(wipes,'originalOK')+(run?.wipeRmsN!=null?'　当前擦垫接触力 RMS '+fmt(run.wipeRmsN)+' N，峰值 '+fmt(run.wipePeakN)+' N':''),'atdesc')
  el(p,'div','预录遥操作意图，在线全身规划与自适应纠偏。中断计入失败，补擦计入用时。未跑种子不计入分母。','atdesc')
 
  if(run){

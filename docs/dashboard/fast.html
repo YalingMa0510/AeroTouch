@@ -14,9 +14,9 @@
 <script defer src="v2.js?v=v2-6c6fdcf53a"></script>
 <script defer src="wbc-aligned.js?v=20261229-1"></script>
 <script defer src="adaptive.js?v=aa-ea4629a51abb"></script>
-<script defer src="fast-data.js?v=e7fcf1c7f32f"></script>
+<script defer src="fast-data.js?v=a476cc7aa635"></script>
 <script defer src="e5-field.js?v=ft-d8c2e3869a81"></script>
-<script defer src="fast-replay.js?v=910819adbe62"></script>
+<script defer src="fast-replay.js?v=c603286973c3"></script>
 <style>#threadReadout:not([hidden]) + #events{top:86px}
 #papers button{white-space:nowrap}
 @media(max-width:980px){#papers{gap:16px;padding-left:12px}.tools{padding-right:12px}}
@@ -168,7 +168,7 @@
 <p>预录的六维末端指令驱动基座和六轴机械臂。每 10 毫秒根据当前状态预览候选进度，检查关节制动余量、推力、力矩和板面间距。误差预测用于调节控制增益，不能预测操作者下一步意图。使用与 Adaptive 相同的工装、负载、种子和风场设置。</p>
 <h3>怎样读结果</h3>
 <p>五项任务各有 11 种工况，每种 4 个种子。E1 和 E2 无接触。E3 至 E5 各有三档接触负载，E5 加入 6 m/s 左侧风。擦板 L1、L2、L3 标称法向力为 1、3、5 N。实测接触力会随压缩量和运动变化。每个格子的分母是已核验次数。单次通过不能保证后续操作成功。</p>
-<p>最终完成沿用 Adaptive 网页口径。擦板须正常结束且两排标记清零。首遍擦净、按序擦除的原判据单列，补擦不抵消错序。写字按原始指令的时间窗评分。精度要求位置峰值不超过 10 mm、姿态峰值不超过 5° 且数据覆盖达标。联合达标要求最终完成和精度同时通过。</p>
+<p>最终完成沿用 Adaptive 网页口径。擦板须正常结束且两排标记清零。64 点按序触发只查工装时间戳，按序且正常结束还要求未中断。首遍擦净及原判据单列，补擦不抵消错序。写字按原始指令的时间窗评分。精度要求位置峰值不超过 10 mm、姿态峰值不超过 5° 且数据覆盖达标。联合达标要求最终完成和精度同时通过。</p>
 <p>用时和幅度只比较同种子且两边都完成、操作数据完整的试次。操作段从到位后开始，依原评估窗口截止。全程还包含转场及返航。前三轴摆幅取各轴关节角第 95 与第 5 百分位之差，再求三轴的欧氏范数。两排主擦平均速率用两段实测法兰横向净位移的绝对值之和除以两段时长之和，剔除换行和补擦。补擦仍计入操作和全程用时。逐次 CSV 同时列出基座位移和机械臂对目标方向运动的贡献。</p>
 </section>
 
